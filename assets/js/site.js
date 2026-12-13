@@ -5,12 +5,37 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const motionQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => motionQ.matches;
-  const RESUME = 'documents/Taha_Siddiqui_Resume_FDE.pdf';
+  const RESUME_DARK = 'documents/Taha_Siddiqui_Resume_FDE.pdf';
+  const RESUME_LIGHT = 'documents/Taha_Siddiqui_Resume_FDE_Light.pdf';
+  const resume = () => (document.documentElement.getAttribute('data-theme') === 'light' ? RESUME_LIGHT : RESUME_DARK);
   const mailLink = $('.mail a[href^="mailto:"]');
   const EMAIL = mailLink ? mailLink.textContent.trim() : '';
   const root = document.documentElement;
   if (still()) root.classList.add('static');
   motionQ.addEventListener('change', () => root.classList.toggle('static', still()));
+
+  /* ---------- Theme switch: OS setting by default, a click overrides and is remembered ---------- */
+  const themeBtn = $('#theme-toggle');
+  const themeMeta = $('meta[name="theme-color"]');
+  const osLight = window.matchMedia('(prefers-color-scheme: light)');
+  const currentTheme = () => (root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  const applyTheme = (t, save) => {
+    if (save && !still()) { root.classList.add('theme-fade'); setTimeout(() => root.classList.remove('theme-fade'), 350); }
+    root.setAttribute('data-theme', t);
+    if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#f6f7f4' : '#0b0c0e');
+    if (themeBtn) themeBtn.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    // Every résumé link serves the PDF that matches the current theme
+    $$('a[href^="documents/Taha_Siddiqui_Resume_FDE"]').forEach((a) => a.setAttribute('href', resume()));
+    if (save) { try { localStorage.setItem('theme', t); } catch (e) { /* private mode */ } }
+  };
+  const toggleTheme = () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+  applyTheme(currentTheme(), false);
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+  osLight.addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
+    if (!saved) applyTheme(e.matches ? 'light' : 'dark', false);
+  });
 
   const year = $('#year');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -41,7 +66,7 @@
 
   const downloadResume = () => {
     const a = document.createElement('a');
-    a.href = RESUME; a.download = '';
+    a.href = resume(); a.download = '';
     document.body.appendChild(a); a.click(); a.remove();
   };
 
@@ -51,7 +76,7 @@
     rpa: ['RPA Technologies', '#rpa'],
     deardoc: ['Dear-Doc', '#dear-doc'],
     mittarv: ['Mitt Arv', '#mitt-arv'],
-    resume: ['Résumé PDF', RESUME, true],
+    resume: ['Résumé PDF', RESUME_DARK, true],
     process: ['How I work', '#process'],
     triage: ['AI triage', '#triage'],
     health: ['Healthcare AI', '#work-health'],
@@ -199,7 +224,7 @@
     keys.forEach((k) => {
       const [label, href, dl] = C[k];
       const a = el('a', '', label);
-      a.href = href;
+      a.href = dl ? resume() : href;
       if (dl) a.download = '';
       p.appendChild(a);
     });
@@ -228,7 +253,7 @@
   const finish = (li, s) => {
     if (s.download) {
       const a = el('a', 'btn btn-acc btn-sm dl', 'Download résumé (PDF) ↓');
-      a.href = RESUME; a.download = '';
+      a.href = resume(); a.download = '';
       li.appendChild(a);
     }
     if (s.cites && s.cites.length) li.appendChild(citesNode(s.cites));
@@ -416,6 +441,7 @@
     ['Ask: stack', 'Agent', () => askFromPalette('stack'), 'skills'],
     ['Download résumé', 'File', downloadResume, 'resume cv pdf'],
     ['Copy email', 'Action', copyEmail, 'contact mail'],
+    ['Switch light / dark theme', 'Action', toggleTheme, 'theme mode appearance colour color'],
     ['Open GitHub', 'Link', () => window.open('https://github.com/tahasiddiquiii', '_blank', 'noopener'), 'code repos'],
     ['Open LinkedIn', 'Link', () => window.open('https://www.linkedin.com/in/taha-siddiqui-7759501a4/', '_blank', 'noopener'), 'profile'],
   ];
