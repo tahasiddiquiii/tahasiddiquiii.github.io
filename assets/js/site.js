@@ -7,7 +7,22 @@
   const still = () => motionQ.matches;
   const RESUME_DARK = 'documents/Taha_Siddiqui_Resume_FDE.pdf';
   const RESUME_LIGHT = 'documents/Taha_Siddiqui_Resume_FDE_Light.pdf';
-  const resume = () => (document.documentElement.getAttribute('data-theme') === 'light' ? RESUME_LIGHT : RESUME_DARK);
+  // Which résumé downloads: the visitor's pick on a Dark/Light switch, otherwise the current site theme
+  let resumeChoice = null;
+  const resumeVer = () => resumeChoice || (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  const resume = (v = resumeVer()) => (v === 'light' ? RESUME_LIGHT : RESUME_DARK);
+  const syncResume = () => {
+    const v = resumeVer();
+    $$('a[href^="documents/Taha_Siddiqui_Resume_FDE"]').forEach((a) => a.setAttribute('href', resume(v)));
+    $$('.dl-label').forEach((n) => { n.textContent = 'Download ' + v + ' résumé (PDF)'; });
+    $$('a.dl').forEach((n) => { n.textContent = 'Download ' + v + ' résumé (PDF) ↓'; });
+    $$('.nav-resume').forEach((n) => n.setAttribute('aria-label', 'Download résumé, ' + v + ' version (PDF)'));
+    $$('.seg button').forEach((b) => {
+      const on = b.dataset.ver === v;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+  };
   const mailLink = $('.mail a[href^="mailto:"]');
   const EMAIL = mailLink ? mailLink.textContent.trim() : '';
   const root = document.documentElement;
@@ -24,8 +39,9 @@
     root.setAttribute('data-theme', t);
     if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#f6f7f4' : '#0b0c0e');
     if (themeBtn) themeBtn.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-    // Every résumé link serves the PDF that matches the current theme
-    $$('a[href^="documents/Taha_Siddiqui_Resume_FDE"]').forEach((a) => a.setAttribute('href', resume()));
+    // Switching the site theme resets every résumé switch to match it
+    resumeChoice = null;
+    syncResume();
     if (save) { try { localStorage.setItem('theme', t); } catch (e) { /* private mode */ } }
   };
   const toggleTheme = () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
@@ -36,6 +52,22 @@
     try { saved = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
     if (!saved) applyTheme(e.matches ? 'light' : 'dark', false);
   });
+
+  // Dark/Light résumé switches: radio groups with arrow-key support
+  $$('.seg').forEach((seg) => {
+    const pick = (v, focus) => {
+      resumeChoice = v;
+      syncResume();
+      if (focus) { const b = seg.querySelector('[data-ver="' + v + '"]'); if (b) b.focus(); }
+    };
+    seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => pick(b.dataset.ver, false)));
+    seg.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      pick(resumeVer() === 'dark' ? 'light' : 'dark', true);
+    });
+  });
+  syncResume();
 
   const year = $('#year');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -64,9 +96,9 @@
   const copyBtn = $('#copy');
   if (copyBtn) copyBtn.addEventListener('click', copyEmail);
 
-  const downloadResume = () => {
+  const downloadResume = (v) => {
     const a = document.createElement('a');
-    a.href = resume(); a.download = '';
+    a.href = resume(v); a.download = '';
     document.body.appendChild(a); a.click(); a.remove();
   };
 
@@ -165,7 +197,7 @@
     { k: ['health', 'medical', 'clinic', 'physio', 'patient', 'doctor'], go: 'health' },
     { k: ['stack', 'skill', 'tech', 'tools', 'language', 'framework'], go: 'stack' },
     { k: ['resume', 'cv', 'pdf'], go: 'resume' },
-    { k: ['location', 'located', 'based', 'city', 'jodhpur', 'india', 'where are you', 'where is he', 'where do you live'], p: 'Taha is based in Jodhpur, India.', cites: ['contact'] },
+    { k: ['location', 'located', 'based', 'city', 'jodhpur', 'india', 'where are you', 'where is he', 'where do you live'], p: 'Taha is based in India.', cites: ['contact'] },
     { k: ['email', 'contact', 'hire', 'reach', 'talk', 'mail'], p: 'Email is the fastest way to reach him. The address, a copy button and the résumé are in the contact section.', cites: ['contact', 'resume'] },
     { k: ['linkedin', 'github', 'social', 'profile'], p: 'LinkedIn and GitHub are both linked in the contact section. His open-source agents are on GitHub: agentic-chat and Call-Analytics.', cites: ['contact', 'agentic'] },
     { k: ['education', 'degree', 'university', 'college', 'mtech', 'm.tech', 'btech', 'b.tech', 'study', 'sage'], p: 'He’s pursuing an M.Tech in Artificial Intelligence at SAGE University, Bhopal (2025 – 2027), after a B.Tech (Hons.) in Computer Science – AI/ML there (2019 – 2023).', cites: ['edu'] },
@@ -252,7 +284,7 @@
 
   const finish = (li, s) => {
     if (s.download) {
-      const a = el('a', 'btn btn-acc btn-sm dl', 'Download résumé (PDF) ↓');
+      const a = el('a', 'btn btn-acc btn-sm dl', 'Download ' + resumeVer() + ' résumé (PDF) ↓');
       a.href = resume(); a.download = '';
       li.appendChild(a);
     }
@@ -439,7 +471,8 @@
     ['Ask: AI answer is wrong', 'Agent', () => askFromPalette('wrong'), 'triage hallucination'],
     ['Ask: healthcare', 'Agent', () => askFromPalette('health'), 'medical clinical'],
     ['Ask: stack', 'Agent', () => askFromPalette('stack'), 'skills'],
-    ['Download résumé', 'File', downloadResume, 'resume cv pdf'],
+    ['Download résumé (dark)', 'File', () => downloadResume('dark'), 'resume cv pdf dark black'],
+    ['Download résumé (light)', 'File', () => downloadResume('light'), 'resume cv pdf light white print'],
     ['Copy email', 'Action', copyEmail, 'contact mail'],
     ['Switch light / dark theme', 'Action', toggleTheme, 'theme mode appearance colour color'],
     ['Open GitHub', 'Link', () => window.open('https://github.com/tahasiddiquiii', '_blank', 'noopener'), 'code repos'],

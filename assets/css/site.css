@@ -114,6 +114,18 @@ h3 { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.2; letter-spacing: -.02
 .btn-acc { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
 .btn-acc:hover { background: var(--acc-hover); color: var(--acc-ink); border-color: var(--acc-hover); }
 .btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
+/* Résumé version switch, sits right before each download button */
+.dlgroup { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line2); border-radius: 999px; background: var(--panel); }
+.seg button {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 0; border-radius: 999px;
+  background: none; color: var(--muted); font: 500 14px/1 var(--sans); cursor: pointer; transition: background .2s, color .2s;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"] { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
+.sw { width: 13px; height: 13px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line2); }
+.sw.dark { background: linear-gradient(135deg, #0b0c0e 58%, #c5f23d 58%); }
+.sw.light { background: linear-gradient(135deg, #ffffff 58%, #3f6b0a 58%); }
 .ibtn {
   display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px;
   border: 1px solid var(--line2); background: var(--panel); cursor: pointer; transition: background .2s, border-color .2s, opacity .2s;
