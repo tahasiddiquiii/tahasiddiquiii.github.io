@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Taha Siddiqui | AI/ML Engineer · Forward Deployed Engineering</title>
-  <meta name="description" content="Taha Siddiqui builds production AI systems for trading, enterprise search and motion analysis. Explore his engineering work, experience and résumés.">
+  <title>Taha Siddiqui | Forward Deployed Engineer · Python, React &amp; AI applications</title>
+  <meta name="description" content="Taha Siddiqui is a forward deployed engineer with 4+ years in Python, FastAPI, React and AWS. He traces issues from the UI to the database, ships focused fixes and supports LLM and RAG features in production, including in healthcare.">
   <meta name="theme-color" content="#f8f7f2">
   <link rel="stylesheet" href="assets/css/portfolio.css">
 </head>
@@ -13,17 +13,17 @@
   <header class="mast wrap">
     <a class="brand" href="#top" aria-label="Taha Siddiqui, back to top"><span class="monogram" aria-hidden="true">ts.</span><span>Taha Siddiqui</span></a>
     <nav aria-label="Main navigation">
-      <a href="#work">Work</a><a href="#experience">Experience</a><a href="#resumes">Résumés</a><a class="contact-link" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+      <a href="#approach">Approach</a><a href="#work">Work</a><a href="#experience">Experience</a><a class="contact-link" href="#contact">Contact <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="name">
       <div class="intro">
-        <p class="kicker"><span class="dot"></span> AI / ML Engineer</p>
+        <p class="kicker"><span class="dot"></span> Forward Deployed Engineer</p>
         <h1 id="name">Taha<br><em>Siddiqui.</em></h1>
-        <p class="lede">I build AI systems for people to use in production.</p>
-        <p class="pitch">At StockWiz, I lead a team building trading tools, from strategy recommendations to live order execution. I’m pursuing forward deployed engineering roles where I can work directly with customers to build and ship the tools they need.</p>
-        <div class="actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a><a class="text-link" href="#resumes">View résumés <span aria-hidden="true">↗</span></a></div>
+        <p class="lede">I keep AI products working for the people who use them.</p>
+        <p class="pitch">I’m a software engineer with 4+ years in Python, FastAPI, React and AWS. When something breaks, I trace it from the UI through the API and database to the logs, make a focused fix, test it and see it through release. I’ve built the LLM, RAG and agent features I now support, including healthcare assistants, so I know where to look when an answer comes back wrong.</p>
+        <div class="actions"><a class="primary" href="#approach">How I work <span aria-hidden="true">↓</span></a><a class="text-link" href="documents/Taha_Siddiqui_Resume_FDE.pdf" download>Download résumé <span aria-hidden="true">↓</span></a></div>
       </div>
       <figure class="portrait">
         <div class="portrait-field"><div class="portrait-mat"><img src="images/IMG_5543.JPG" alt="Taha Siddiqui outdoors" width="906" height="1308" fetchpriority="high"></div></div>
@@ -31,47 +31,70 @@
       </figure>
     </section>
     <div class="numbers wrap" aria-label="Engineering highlights">
-      <div><strong>5+ <small>years</small></strong><span>Software &amp; AI delivery</span></div>
-      <div><strong>11</strong><span>Engineers led at StockWiz</span></div>
-      <div><strong>5,000<span class="plus">+</span></strong><span>Orders per second processed</span></div>
+      <div><strong>4+ <small>years</small></strong><span>Building and supporting web, mobile and AI apps</span></div>
+      <div><strong>5,000<span class="plus">+</span></strong><span>Orders per second in a production Python service</span></div>
+      <div><strong>5</strong><span>Production apps shipped end to end</span></div>
     </div>
+
+    <section class="section wrap" id="approach" aria-labelledby="approach-title">
+      <h2 id="approach-title">How I work</h2>
+      <p class="section-intro">Reproduce, isolate, fix, verify. I run the same loop on a UI defect, a slow endpoint or an AI answer that doesn’t look right.</p>
+      <ol class="steps">
+        <li><span class="step-no">01</span><h3>Reproduce</h3><p>I start from the user’s report and reproduce it myself before touching code. At Dear-Doc, that’s how I worked through the UI defects users reported in a live healthcare app.</p></li>
+        <li><span class="step-no">02</span><h3>Isolate</h3><p>I follow the request through the frontend, the API, the database and the logs to the root cause. I’m comfortable in code I didn’t write: I moved Dear-Doc’s FlutterFlow-generated code into maintainable Flutter.</p></li>
+        <li><span class="step-no">03</span><h3>Fix</h3><p>I make the smallest change that fixes the problem, following the patterns already in the codebase, and add a unit test that covers it.</p></li>
+        <li><span class="step-no">04</span><h3>Verify</h3><p>I check the fix before release and watch it after. At StockWiz we monitor services in Datadog, and new strategies go through backtesting and forward testing before they go live.</p></li>
+      </ol>
+      <div class="ai-note">
+        <p class="kicker">Supporting AI features</p>
+        <p>When a user reports an unexpected AI answer, I check each layer on its own: the prompt, the documents retrieval returned, and the model’s response. I’ve built those layers myself (ingestion, chunking, embeddings, hybrid BM25 and semantic retrieval, and switching context across multiple LLMs), so I can tell a retrieval problem from a prompt problem, and both from a model-level issue that needs escalating.</p>
+      </div>
+    </section>
+
     <section class="section wrap" id="work" aria-labelledby="work-title">
       <h2 id="work-title">Selected work</h2>
       <div class="work-grid">
         <article class="feature">
-          <p class="kicker">StockWiz · Fintech</p>
-          <h3>From strategy advice<br>to live trading</h3>
-          <p>I led the design of an advisor that uses a trader’s profile, historical performance and live market conditions to retrieve relevant strategies. I also trained a model to generate new strategies and tested them through backtesting and forward testing.</p>
-          <p>For live and paper trading, I designed a fan-out engine that processes over 5,000 orders per second. We cached strategy state in DragonflyDB and used Datadog to track latency.</p>
-          <p class="stack">RAG · FastAPI · TimescaleDB · DragonflyDB</p>
+          <p class="kicker">RPA Technologies · Dear-Doc · Healthcare</p>
+          <h3>AI and apps for<br>clinical and patient care</h3>
+          <p>At RPA Technologies, I delivered a multi-agent assistant that works over more than 10 GB of medical data for clinical summarization, diagnosis assistance and recovery recommendations.</p>
+          <p>I also built real-time motion analysis for physiotherapy with OpenCV, MediaPipe and WebRTC, which improved evaluation accuracy by 85%.</p>
+          <p>Before that, on the Dear-Doc women’s healthcare app, I fixed UI defects, shipped features to existing users and wrote unit tests ahead of releases.</p>
+          <p class="stack">Multi-agent LLMs · RAG · MediaPipe · Unit testing</p>
         </article>
         <div class="side-work">
-          <article><p class="kicker">RPA Technologies · Enterprise AI</p><h3>One assistant, many sources</h3><p>As part of a 15+ person team, I built a platform that ingests websites, PDFs and documents. I designed a chatbot framework that switches context across models and supports voice interaction.</p><p class="stack">Document ingestion · Multi-LLM retrieval</p></article>
-          <article><p class="kicker">Pro Web · Commerce</p><h3>Faster product answers</h3><p>I built a graph-based shopping assistant that combines keyword and semantic search in Milvus. Hybrid retrieval reduced response latency by 60%.</p><p class="stack">Milvus · BM25 · Semantic search</p></article>
+          <article><p class="kicker">StockWiz · Fintech</p><h3>Trading AI in production</h3><p>I led the design of a RAG-based strategy advisor built with Python, FastAPI and LangChain. I also built an asynchronous fan-out order engine that handles 5,000+ orders per second, and real-time market data pipelines monitored in Datadog.</p><p class="stack">FastAPI · LangChain · TimescaleDB · Datadog</p></article>
+          <article><p class="kicker">RPA Technologies · Enterprise AI</p><h3>One assistant, many sources</h3><p>On a 15+ person team, I built an enterprise agent platform that ingests websites, PDFs and documents, handling extraction, chunking and embeddings. I designed a chatbot framework that switches context across LLMs and is reused across client deployments.</p><p class="stack">Multi-RAG · Multi-LLM · Document ingestion</p></article>
         </div>
       </div>
     </section>
+
     <section class="section split wrap" id="experience" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience</h2>
       <div class="timeline">
-        <article><p class="kicker">Feb 2025 – Present · Jodhpur</p><h3>StockWiz</h3><p class="role">Senior Lead AI/ML Developer</p><p>I lead and mentor 11 engineers across architecture, performance and delivery. My work spans training data, model evaluation, FastAPI services and integration with the Flutter apps traders use.</p></article>
-        <article><p class="kicker">Mar 2023 – Jan 2025 · Bhopal</p><h3>RPA Technologies</h3><p class="role">AI &amp; ML Engineer</p><p>I designed a healthcare assistant using over 10 GB of medical data for tasks including clinical summarization. For physiotherapy and fitness, I built real-time joint-angle tracking and rep counting with MediaPipe and WebRTC.</p></article>
-        <article><p class="kicker">Aug 2021 – Jan 2023 · Bhopal</p><h3>Pro Web</h3><p class="role">Junior Flutter Developer → Software Engineer</p><p>I built mobile and web apps, integrated REST APIs and developed a virtual try-on system using computer vision and 3D garment fitting.</p></article>
+        <article><p class="kicker">Feb 2025 – Present · Jodhpur</p><h3>StockWiz Technologies</h3><p class="role">Software Engineer (AI/ML Specialist)</p><p>I build and run the AI and backend services behind StockWiz’s trading products: a RAG strategy advisor, asynchronous Python order execution and real-time data pipelines monitored in Datadog. I work with a team of 11 engineers and integrate our AI backends into the Flutter apps traders use.</p></article>
+        <article><p class="kicker">Aug 2023 – Jan 2025 · Bhopal</p><h3>RPA Technologies</h3><p class="role">Software Engineer</p><p>I built an enterprise multi-RAG agent platform and a chatbot framework reused across client deployments. I also delivered a healthcare assistant, motion analysis for sports and physiotherapy, and five production Flutter apps integrated with REST APIs.</p></article>
+        <article><p class="kicker">Apr 2023 – Jul 2023 · Contract</p><h3>Duly Care (Dear-Doc)</h3><p class="role">Software Engineer</p><p>I maintained a live women’s healthcare app. I fixed UI defects, shipped new features, moved FlutterFlow code into maintainable Flutter and wrote unit tests ahead of releases.</p></article>
+        <article><p class="kicker">Nov 2022 – Mar 2023</p><h3>Mitt Arv</h3><p class="role">Software Engineer Intern</p><p>I built and debugged the Flutter app and integrated REST APIs. I tracked work in Jira through Agile sprints and owned features from implementation through QA.</p></article>
       </div>
     </section>
+
     <section class="section split wrap" aria-labelledby="background-title">
       <h2 id="background-title">Technical background</h2>
       <div class="skills">
-        <dl><dt>Models &amp; retrieval</dt><dd>PyTorch, TensorFlow, LangChain, LangGraph, CrewAI, LLM fine-tuning and evaluation</dd>
-          <dt>Delivery stack</dt><dd>Python, FastAPI, SQL, WebSockets, React, Flutter, Docker, AWS, Azure and GCP</dd>
-          <dt>Education</dt><dd>B.Tech (Hons.) in Computer Science, AI/ML at SAGE University, Bhopal. Currently pursuing an M.Tech in AI.</dd></dl>
+        <dl><dt>Backend</dt><dd>Python, FastAPI, Flask, Pydantic, Node.js, REST APIs, WebSockets</dd>
+          <dt>Frontend</dt><dd>React, Next.js, TypeScript, JavaScript, HTML/CSS, Tailwind CSS, Flutter</dd>
+          <dt>Data</dt><dd>SQL, PostgreSQL, MySQL, MongoDB, Redis, TimescaleDB</dd>
+          <dt>Release &amp; operations</dt><dd>Git, CI/CD, Docker, AWS (ECS, Lambda, API Gateway, S3, SQS), Azure, Datadog, Jest, Jira/Agile</dd>
+          <dt>AI applications</dt><dd>Prompt engineering, RAG, embeddings, hybrid retrieval, LangChain, LangGraph, OpenAI and Gemini APIs</dd>
+          <dt>Education</dt><dd>B.Tech (Hons.) in Computer Science, AI/ML, SAGE University, Bhopal (2019–2023). Currently pursuing an M.Tech in Artificial Intelligence.</dd></dl>
       </div>
     </section>
+
     <section class="section split wrap" id="resumes" aria-labelledby="resumes-title">
-      <h2 id="resumes-title">Résumés</h2>
+      <h2 id="resumes-title">Résumé</h2>
       <div class="downloads">
-        <a href="documents/Taha_Siddiqui_Resume_FDE.pdf" download><span><strong>Forward deployed engineering</strong><small>Customer problems, full-stack delivery and deployment</small></span><span class="pdf">PDF ↓</span></a>
-        <a href="documents/Taha_Siddiqui_Resume_ML_Engineer.pdf" download><span><strong>AI / ML engineering</strong><small>Model development, evaluation and production systems</small></span><span class="pdf">PDF ↓</span></a>
+        <a href="documents/Taha_Siddiqui_Resume_FDE.pdf" download><span><strong>Forward Deployed Engineer</strong><small>Full-stack debugging, releases and AI applications in production</small></span><span class="pdf">PDF ↓</span></a>
       </div>
     </section>
   </main>

@@ -86,6 +86,15 @@ footer .kicker { color: #c6dfa9; margin-bottom: 1rem; }
 .footer-inner { align-items: flex-end; justify-content: space-between; gap: 2rem; }
 .email { display: inline-block; margin-top: 1.25rem; border-bottom: 1px solid #a0b5a6; }
 .social { gap: 1.5rem; }
+.section-intro { margin-top: 1rem; max-width: 60ch; color: var(--muted); font-size: 1.05rem; }
+.steps { list-style: none; padding: 0; margin: 2.2rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+.steps li { border-top: 2px solid var(--green); padding-top: 1rem; }
+.step-no { font: 600 .72rem/1.55 var(--mono); color: var(--green); letter-spacing: .095em; }
+.steps h3 { font-size: clamp(1.45rem, 2vw, 1.9rem); margin: .35rem 0 .6rem; }
+.steps p { color: var(--muted); font-size: .95rem; }
+.ai-note { margin-top: 2.6rem; padding: clamp(20px, 3vw, 36px); background: #e6ece0; border-left: 3px solid var(--green); }
+.ai-note p:not(.kicker) { margin-top: .6rem; max-width: 78ch; }
+@media (max-width: 960px) { .steps { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 740px) {
   .wrap { width: 90%; }
   nav { gap: 14px; }
@@ -103,4 +112,5 @@ footer .kicker { color: #c6dfa9; margin-bottom: 1rem; }
   .numbers div > span { font-size: .75rem; line-height: 1.4; }
   .numbers strong { font-size: clamp(1.65rem, 7.5vw, 2.4rem); }
   .footer-inner { align-items: flex-start; flex-direction: column; }
+  .steps { grid-template-columns: 1fr; gap: 1.4rem; }
 }
