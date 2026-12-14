@@ -1,0 +1,26 @@
+{
+  "_note": "Shared by the Worker tests and the page test. 'greet' lines must get the welcome with the opener shown; 'ask' lines must go on to the AI.",
+  "greet": [
+    ["hi", "Hi!"], ["Hi", "Hi!"], ["HI!!!", "Hi!"], ["hii", "Hi!"], ["hiya", "Hi!"], ["hlo", "Hello!"],
+    ["hello", "Hello!"], ["Hello there", "Hello!"], ["hello taha", "Hello!"], ["hallo", "Hello!"],
+    ["hey", "Hey!"], ["heyy", "Hey!"], ["Hey Taha", "Hey!"], ["hey there buddy", "Hey!"], ["yo", "Hey!"],
+    ["howdy", "Howdy!"], ["sup", "Hey!"], ["wassup", "Hey!"], ["what's up", "Hi! Doing well"],
+    ["greetings", "Greetings!"], ["hola", "Hola!"], ["bonjour", "Bonjour!"], ["ciao", "Ciao!"],
+    ["Namaste", "Namaste!"], ["namaskar", "Namaskar!"], ["vanakkam", "Vanakkam!"], ["pranam", "Pranam!"],
+    ["Assalamu alaikum", "Wa alaikum assalam!"], ["salam", "Wa alaikum assalam!"], ["As-salamu alaykum", "Wa alaikum assalam!"],
+    ["adaab", "Adaab!"], ["Sat Sri Akal", "Sat Sri Akal!"], ["Ram Ram", "Ram Ram!"],
+    ["Good morning", "Good morning!"], ["good afternoon", "Good afternoon!"], ["good evening!", "Good evening!"],
+    ["gm", "Good morning!"], ["Good morning sir", "Good morning!"],
+    ["hi, how are you?", "Hi! Doing well, thanks for asking."], ["how are you", "Hi! Doing well"],
+    ["how r u", "Hi! Doing well"], ["Hello, how is it going?", "Hello! Doing well"],
+    ["kaise ho", "Hi! Doing well"], ["namaste, kaise ho aap?", "Namaste! Doing well"],
+    ["nice to meet you", "Hi! Nice to meet you too."], ["hi, nice to meet you", "Hi! Nice to meet you too."],
+    ["Hello :)", "Hello!"], ["👋", "Hi!"], ["hi 👋", "Hi!"]
+  ],
+  "ask": [
+    "hi, what is his stack?", "Hello, does he know Python?", "history of his work", "high level summary",
+    "Tell me about hiring him", "heya can you share the resume", "hey is he open to work", "good morning, what does he do",
+    "how are his projects", "what's up with his latest project", "namaste, where does he work", "hello world app",
+    "Say hi to Taha for me and tell me his email"
+  ]
+}

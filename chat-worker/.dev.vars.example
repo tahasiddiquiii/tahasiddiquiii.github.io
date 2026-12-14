@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `npm run dev`. .dev.vars is git-ignored.
+ALLOWED_ORIGINS="http://localhost:8000,http://127.0.0.1:8000"
+# Cloudflare's always-pass Turnstile test secret, for local runs only
+TURNSTILE_SECRET="1x0000000000000000000000000000000AA"
+SESSION_SECRET="replace-with-a-random-string-of-32-or-more-characters"
+EVAL_TOKEN="replace-with-a-random-string-of-24-or-more-characters"
+# GROQ_API_KEY="..."

@@ -242,6 +242,50 @@ html:not(.js) .log, .static .log { height: auto; }
 .ask input:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 .c-note { padding: 8px 16px 14px; font: 400 12px/1.4 var(--mono); color: var(--dim); }
 
+/* Live AI usage pill (shown only when the live agent is switched on) */
+.c-usage {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--line2); background: var(--panel); color: var(--dim); font: 500 12px/1 var(--mono); white-space: nowrap;
+}
+.c-usage[hidden], .c-meter[hidden], .m-detail[hidden] { display: none; }
+.c-usage::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.c-usage[data-state="live"] { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 45%, transparent); background: var(--acc-soft); }
+.c-usage[data-state="few_left"] { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-soft); }
+@media (max-width: 560px) { .c-usage .u-more { display: none; } .c-head:has(.c-usage:not([hidden])) .c-status { display: none; } }
+
+/* Usage meter just above the question box: which model answers, and how much of today is left */
+.c-meter { display: grid; gap: 6px; font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.m-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0; }
+.m-k { color: var(--dim); }
+.m-model { display: inline-flex; align-items: center; gap: 8px; }
+.m-pick {
+  appearance: none; -webkit-appearance: none; max-width: 100%;
+  font: 500 12px/1.4 var(--mono); color: var(--ink); background: var(--panel) no-repeat right 8px center / 8px 5px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23858b93'/%3E%3C/svg%3E");
+  border: 1px solid var(--line2); border-radius: 8px; padding: 4px 24px 4px 8px; cursor: pointer;
+}
+.m-pick:hover { border-color: var(--dim); }
+.m-pick:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.m-pick option { color: #0b0c0e; background: #eceef0; }
+.m-pick option:disabled { color: #858b93; }
+.c-meter[data-state="live"] .m-pick { color: var(--acc); }
+.c-meter[data-state="few_left"] .m-pick, .c-meter[data-state="few_left"] .m-left { color: var(--warn); }
+.m-left { color: var(--dim); font-variant-numeric: tabular-nums; }
+.m-detail { margin: 0; color: var(--dim); }
+.u-bar { display: block; height: 4px; border-radius: 4px; background: var(--line2); overflow: hidden; }
+.u-bar i { display: block; height: 100%; width: var(--pct, 0%); background: var(--acc); border-radius: inherit; transition: width .4s ease; }
+.c-meter[data-state="few_left"] .u-bar i { background: var(--warn); }
+.c-meter[data-state="daily_limit"] .u-bar i, .c-meter[data-state="busy"] .u-bar i, .c-meter[data-state="unavailable"] .u-bar i { background: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .u-bar i { transition: none; } }
+
+/* Scripted answers in live mode, and the questions offered after them */
+.tag-scripted { justify-self: start; font: 500 11px/1 var(--mono); color: var(--dim); border: 1px dashed var(--line2); border-radius: 6px; padding: 4px 7px; }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.next .lead { font: 400 12px/1 var(--mono); color: var(--dim); margin-right: 2px; }
+.next .chip { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.next a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+.ts-box:empty { display: none; }
+
 /* PROOF */
 .proof { padding-block: clamp(24px, 4vw, 48px); }
 .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--line); }

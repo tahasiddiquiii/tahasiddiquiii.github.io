@@ -89,6 +89,7 @@
           <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <h2 id="console-title" class="c-title"><span class="avatar" aria-hidden="true">TS</span>Ask Taha’s agent</h2>
           <span class="c-status" id="c-status">ready</span>
+          <span class="c-usage" id="c-usage" aria-hidden="true" hidden><span class="u-label">Live AI</span><span class="u-more"></span></span>
         </div>
 
         <ol class="log" id="log" aria-label="Conversation with the demo agent" tabindex="0">
@@ -108,6 +109,17 @@
             <button type="button" class="chip" data-ask="stack">What’s your stack?</button>
             <button type="button" class="chip" data-ask="resume">Download résumé</button>
           </div>
+          <div class="c-meter" id="c-meter" hidden>
+            <p class="m-row"><span class="m-model"><label class="m-k" for="c-model">Model</label>
+              <select class="m-pick" id="c-model">
+                <option value="auto">Auto · Gemma 4</option>
+                <option value="workers_ai">Gemma 4 · Cloudflare Workers AI</option>
+                <option value="groq">GPT-OSS 20B · Groq</option>
+                <option value="scripted">Résumé answers · scripted</option>
+              </select></span><span class="m-left"></span></p>
+            <span class="u-bar" role="progressbar" aria-label="Free live AI answers left today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></span>
+            <p class="m-detail" hidden></p>
+          </div>
           <form class="ask" id="ask" autocomplete="off">
             <label class="sr" for="q">Ask the demo agent a question</label>
             <input id="q" name="q" type="text" maxlength="120" placeholder="Ask about stack, StockWiz, education…" enterkeyhint="send">
@@ -115,6 +127,7 @@
             <button type="button" class="ibtn" id="stop" aria-label="Stop answer" disabled><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
             <button type="button" class="ibtn" id="replay" aria-label="Replay last answer"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M4 10a6 6 0 1 0 2-4.5M4 3v3.5h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </form>
+          <div class="ts-box" id="ts-box"></div>
         </div>
         <p class="c-note">Scripted demo agent: answers come only from my résumé.</p>
         <p class="sr" id="sr-answer" role="status" aria-live="polite"></p>

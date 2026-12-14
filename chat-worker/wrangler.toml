@@ -1,0 +1,28 @@
+name = "taha-chat"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# Stay on the Workers Free plan: Workers AI then stops at 10,000 neurons a day instead of billing.
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
+
+[vars]
+ALLOWED_ORIGINS = "https://tahasiddiquiii.github.io"
+
+[observability]
+enabled = true
+
+# Secrets, set with `npx wrangler secret put NAME` (never commit them):
+#   TURNSTILE_SECRET  from the Turnstile widget in the Cloudflare dashboard
+#   SESSION_SECRET    any random string of 32+ characters
+#   GROQ_API_KEY      optional backup model, from console.groq.com
+#   EVAL_TOKEN        optional, only for running eval/run.mjs, 24+ characters

@@ -1,5 +1,8 @@
 /* Portfolio v3. Everything readable is in the HTML; this file only enhances it.
-   The "agent" is a scripted demo: no LLM, no API keys, no network calls. */
+   The "agent" is a scripted demo unless LIVE is switched on below. Then typed questions go to a free
+   AI model through a Cloudflare Worker (chat-worker/), which answers only from this site and the résumé.
+   If the live AI is busy, out of free answers for the day or unreachable, the scripted demo answers
+   instead, quietly: the visitor never sees an error, only the usage pill and meter changing. No API keys live here. */
 {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -101,6 +104,15 @@
     a.href = resume(v); a.download = '';
     document.body.appendChild(a); a.click(); a.remove();
   };
+
+  /* ---------- Live agent switch ----------
+     Leave `on` false until the Worker is deployed and the Turnstile widget exists. */
+  const LIVE = {
+    on: false,
+    worker: '', // the Worker's address, like https://taha-chat.<your-subdomain>.workers.dev
+    turnstileSiteKey: '', // the public site key of the Turnstile widget
+  };
+  const liveOn = () => Boolean(LIVE.on && LIVE.worker && LIVE.turnstileSiteKey);
 
   /* ---------- Scripted agent ---------- */
   const C = {
@@ -268,7 +280,7 @@
     d.appendChild(el('span', 'meta', done ? meta : 'running…'));
     return d;
   };
-  const plainText = (s) => [s.p, ...(s.items || []).map(([b, t]) => b + ': ' + t)].join(' ');
+  const plainText = (s) => [s.p, ...(s.items || []).map(([b, t]) => (b ? b + ': ' : '') + t)].join(' ');
 
   // Stream text into a node word by word.
   const stream = async (node, text, id) => {
@@ -289,26 +301,34 @@
       li.appendChild(a);
     }
     if (s.cites && s.cites.length) li.appendChild(citesNode(s.cites));
+    if (s.tag === 'scripted') li.appendChild(el('span', 'tag-scripted', 'scripted answer'));
+    if (s.next && s.next.length) li.appendChild(nextNode(s.next));
     srAns.textContent = plainText(s);
     scrollLog();
   };
 
-  const renderInstant = (s) => {
-    const u = el('li', 'msg user');
-    u.appendChild(el('p', '', s.q));
-    log.appendChild(u);
-    const li = el('li', 'msg agent');
+  const fillInstant = (li, s) => {
     (s.tools || []).forEach(([c, m]) => li.appendChild(toolNode(c, m, true)));
     const ans = el('div', 'ans');
-    ans.appendChild(el('p', '', s.p));
+    if (s.p) ans.appendChild(el('p', '', s.p));
     if (s.items) {
       const ul = el('ul');
-      s.items.forEach(([b, t]) => { const item = el('li'); item.appendChild(el('b', '', b + ': ')); item.appendChild(document.createTextNode(t)); ul.appendChild(item); });
+      s.items.forEach(([b, t]) => { const item = el('li'); if (b) item.appendChild(el('b', '', b + ': ')); item.appendChild(document.createTextNode(t)); ul.appendChild(item); });
       ans.appendChild(ul);
     }
     li.appendChild(ans);
-    log.appendChild(li);
     finish(li, s);
+  };
+  const userBubble = (q) => {
+    const u = el('li', 'msg user');
+    u.appendChild(el('p', '', q));
+    log.appendChild(u);
+  };
+  const renderInstant = (s) => {
+    userBubble(s.q);
+    const li = el('li', 'msg agent');
+    log.appendChild(li);
+    fillInstant(li, s);
   };
 
   const stopMark = () => {
@@ -319,6 +339,41 @@
     if (ans) ans.classList.remove('streaming');
     li.appendChild(el('span', 'stopped', '■ stopped'));
     cur = null;
+  };
+
+  // Tool lines, then the answer streamed word by word, then cites and suggestions.
+  const animateAgent = async (li, s, id) => {
+    for (const [c, m] of s.tools || []) {
+      const t = toolNode(c, m, Boolean(s.toolsDone));
+      li.appendChild(t);
+      scrollLog();
+      if (s.toolsDone) continue;
+      await sleep(780, id);
+      t.className = 'tool done';
+      t.lastChild.textContent = m;
+    }
+    const ans = el('div', 'ans streaming');
+    cur.ans = ans;
+    li.appendChild(ans);
+    if (s.p) {
+      const p = el('p');
+      ans.appendChild(p);
+      await stream(p, s.p, id);
+    }
+    if (s.items) {
+      const ul = el('ul');
+      ans.appendChild(ul);
+      for (const [b, t] of s.items) {
+        const item = el('li');
+        if (b) item.appendChild(el('b', '', b + ': '));
+        ul.appendChild(item);
+        await stream(item, t, id);
+      }
+    }
+    ans.classList.remove('streaming');
+    finish(li, s);
+    cur = null;
+    setBusy(false);
   };
 
   const play = async (s) => {
@@ -342,34 +397,7 @@
       cur = { li, ans: null };
       await sleep(650, id);
       think.remove();
-      for (const [c, m] of s.tools || []) {
-        const t = toolNode(c, m, false);
-        li.appendChild(t);
-        scrollLog();
-        await sleep(780, id);
-        t.className = 'tool done';
-        t.lastChild.textContent = m;
-      }
-      const ans = el('div', 'ans streaming');
-      cur.ans = ans;
-      li.appendChild(ans);
-      const p = el('p');
-      ans.appendChild(p);
-      await stream(p, s.p, id);
-      if (s.items) {
-        const ul = el('ul');
-        ans.appendChild(ul);
-        for (const [b, t] of s.items) {
-          const item = el('li');
-          item.appendChild(el('b', '', b + ': '));
-          ul.appendChild(item);
-          await stream(item, t, id);
-        }
-      }
-      ans.classList.remove('streaming');
-      finish(li, s);
-      cur = null;
-      setBusy(false);
+      await animateAgent(li, s, id);
     } catch (e) {
       if (e !== STOP) throw e;
     }
@@ -385,11 +413,50 @@
     const s = SCRIPTS[key];
     if (!s) return;
     last = key;
+    used.add(key);
     press(key);
     play(s);
   };
 
-  const askFree = (q) => {
+  /* ---------- Suggestions after a scripted answer, so nobody is left stuck ---------- */
+  const used = new Set();
+  const ORDER = ['debug', 'wrong', 'health', 'stack', 'resume'];
+  const TOPIC = {
+    debug: ['debug', 'bug', 'issue', 'incident', 'fix', 'error', 'production', 'support', 'broke'],
+    wrong: ['ai', 'llm', 'rag', 'wrong', 'prompt', 'retriev', 'hallucin', 'model', 'agent', 'answer'],
+    health: ['health', 'medical', 'clinic', 'care', 'doctor', 'patient', 'physio'],
+    stack: ['stack', 'skill', 'tech', 'python', 'react', 'language', 'tool', 'framework', 'aws', 'cloud'],
+    resume: ['resume', 'cv', 'hire', 'job', 'contact', 'email', 'experience'],
+  };
+  const suggest = (q, avoid) => {
+    const words = norm(q || '').split(/[^a-z0-9]+/).filter(Boolean);
+    const score = (k) => TOPIC[k].filter((t) => words.some((w) => w.startsWith(t))).length;
+    const left = ORDER.filter((k) => !used.has(k) && k !== avoid);
+    if (left.length < 2) return ['resume', 'email'];
+    return left.map((k, i) => [k, score(k), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 3).map(([k]) => k);
+  };
+  const chipLabel = (k) => { const c = chips.find((x) => x.dataset.ask === k); return c ? c.textContent : k; };
+  const nextNode = (keys) => {
+    const d = el('div', 'next');
+    d.appendChild(el('span', 'lead', 'Try:'));
+    keys.forEach((k) => {
+      if (k === 'email') {
+        if (!EMAIL) return;
+        const a = el('a', 'chip', 'Email Taha');
+        a.href = 'mailto:' + EMAIL;
+        d.appendChild(a);
+        return;
+      }
+      const b = el('button', 'chip', chipLabel(k));
+      b.type = 'button';
+      b.addEventListener('click', () => ask(k));
+      d.appendChild(b);
+    });
+    return d;
+  };
+
+  // The scripted answer for a typed question. In live mode it is tagged and offers next questions.
+  const scriptedFor = (q, fallback) => {
     const { best, score } = retrieve(q);
     const meta = score ? score + (score === 1 ? ' match' : ' matches') + ' · ' + (40 + Math.floor(Math.random() * 80)) + 'ms' : '0 matches';
     const call = 'search(facts, q="' + (q.length > 32 ? q.slice(0, 32) + '…' : q) + '")';
@@ -400,11 +467,290 @@
       last = best.go;
     } else if (best) {
       s = { q, tools: [[call, meta]], p: best.p, cites: best.cites };
+    } else if (liveOn()) {
+      s = { q, tools: [[call, meta]], p: 'I don’t have a scripted answer for that one. These I can answer right away:', cites: [] };
     } else {
       s = { q, tools: [[call, meta]], p: 'I can only answer from Taha’s résumé, and nothing there matched. Try one of the suggestions.', cites: [] };
     }
+    if (liveOn()) {
+      if (fallback) s.tag = 'scripted';
+      s.next = suggest(q, best && best.go);
+    }
+    return s;
+  };
+
+  /* ---------- Greetings: "hi", "hello", "good morning", "namaste", "kaise ho"… get a welcome, with no model call ---------- */
+  const GREETING_BODY = 'I’m the AI agent on Taha Siddiqui’s portfolio. Taha is an AI/ML Engineer and Forward Deployed Engineer who builds RAG pipelines, multi-agent systems and LLM apps that run in production. Ask me about his work, projects or stack, or pick a question below.';
+  // Words a greeting can be made of. A message counts as a greeting only when every word is one of
+  // these and at least one is a greeting word, so "hi, what is his stack?" still goes to the AI.
+  const HELLO = {
+    hi: 'Hi!', hii: 'Hi!', hiii: 'Hi!', hiiii: 'Hi!', hiya: 'Hi!', hie: 'Hi!', hy: 'Hi!', hlo: 'Hello!', helo: 'Hello!', hello: 'Hello!', hellooo: 'Hello!', helloo: 'Hello!', hallo: 'Hello!',
+    hey: 'Hey!', heyy: 'Hey!', heyyy: 'Hey!', heya: 'Hey!', heyo: 'Hey!', yo: 'Hey!', howdy: 'Howdy!', sup: 'Hey!', wassup: 'Hey!', wazzup: 'Hey!', whatsup: 'Hey!',
+    greetings: 'Greetings!', hola: 'Hola!', bonjour: 'Bonjour!', ciao: 'Ciao!', salut: 'Salut!',
+    namaste: 'Namaste!', namaskar: 'Namaskar!', namaskaram: 'Namaskaram!', pranam: 'Pranam!', vanakkam: 'Vanakkam!', adaab: 'Adaab!',
+    salaam: 'Wa alaikum assalam!', salam: 'Wa alaikum assalam!', assalam: 'Wa alaikum assalam!', assalamu: 'Wa alaikum assalam!', asalam: 'Wa alaikum assalam!', aslam: 'Wa alaikum assalam!', assalamualaikum: 'Wa alaikum assalam!', salamalaikum: 'Wa alaikum assalam!', salamu: 'Wa alaikum assalam!',
+    morning: 'Good morning!', gm: 'Good morning!', afternoon: 'Good afternoon!', evening: 'Good evening!', ge: 'Good evening!', gn: 'Good night!', night: 'Good night!',
+    sat: 'Sat Sri Akal!', ram: 'Ram Ram!', radhe: 'Radhe Radhe!', khamma: 'Khamma Ghani!',
+  };
+  const FILL = new Set(('good o as alaikum alaykum aleikum walaikum sri akal ghani radhe ji there taha sir maam madam bro buddy dude friend friends all everyone everybody team folks guys bot agent dear mate have ' +
+    'how are r you u ya doing today is it going your day been what whats up hows kaise ho aap kya haal hai hain chal raha sab theek nice to meet pleased glad').split(' '));
+  const WELL = /\b(how (are|r) (you|u|ya)|hows it going|how is it going|how is your day|hows your day|how have you been|whats up|wassup|whatsup|sup|kaise ho|kya haal|sab theek|kya chal raha)\b/;
+  const greetingReply = (q) => {
+    const t = String(q || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return /^[\s\p{Extended_Pictographic}‍️!.]+$/u.test(String(q || '')) && /\p{Extended_Pictographic}/u.test(String(q || '')) ? 'Hi! ' + GREETING_BODY : null;
+    const words = t.split(' ');
+    if (words.length > 9) return null;
+    const lead = words.find((w) => HELLO[w]);
+    const well = WELL.test(t);
+    const meet = /\b(nice|pleased|glad) to meet (you|u)\b/.test(t);
+    if (!lead && !well && !meet) return null;
+    if (!words.every((w) => HELLO[w] || FILL.has(w))) return null;
+    let open = lead ? HELLO[lead] : 'Hi!';
+    if (open === 'Hi!' && /\bgood (morning|afternoon|evening)\b/.test(t)) open = 'Good ' + /\bgood (morning|afternoon|evening)\b/.exec(t)[1] + '!';
+    if (well) open += ' Doing well, thanks for asking.';
+    if (meet) open += ' Nice to meet you too.';
+    return open + ' ' + GREETING_BODY;
+  };
+  const greetFor = (q) => {
+    const text = greetingReply(q);
+    return text ? { q, tools: [['greet(visitor)', 'instant']], p: text, cites: [], next: suggest('') } : null;
+  };
+
+  const askFree = (q) => {
     press(null);
-    play(s);
+    play(greetFor(q) || scriptedFor(q, false));
+  };
+
+  /* ---------- Live agent: usage pill, session and the Worker call ---------- */
+  const pill = $('#c-usage');
+  const meter = $('#c-meter');
+  // The model picker beside the usage bar. Auto uses the best free model that has answers left
+  // (Gemma 4 first, GPT-OSS 20B as the backup). A visitor can also pin one model, or résumé answers only.
+  const pick = $('#c-model');
+  const SHORT = { workers_ai: 'Gemma 4', groq: 'GPT-OSS 20B', scripted: 'Résumé answers' };
+  let choice = 'auto'; // what the visitor picked: auto | workers_ai | groq | scripted
+  let model = 'workers_ai'; // which model answered last
+  let note = ''; // why another model answered than the one picked
+  let groqOn = true; // the Worker says whether GPT-OSS 20B can be used
+  let usage = null; // { state, percentLeft, retryAfterSec }
+  let busyUntil = 0;
+  let downUntil = 0;
+  let tick = null;
+  let session = null; // { token, exp }
+  const history = [];
+
+  const timeAt = (sec) => new Date(Date.now() + sec * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const resetIn = (u) => {
+    if (u.retryAfterSec) return u.retryAfterSec;
+    const n = new Date();
+    return Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000);
+  };
+  const PILL = {
+    live: ['Live AI', '', (u) => u.percentLeft + '% of today’s free live answers left.'],
+    few_left: ['Live AI', ' · few left today', (u) => 'Only ' + u.percentLeft + '% of today’s free live answers left. After that, answers come from the scripted demo until ' + timeAt(resetIn(u)) + ' your time.'],
+    daily_limit: ['Scripted mode', ' · daily AI limit reached', (u) => 'Today’s free live answers are used up. Live answers return at ' + timeAt(resetIn(u)) + ' your time (5:30 AM in India). Until then, answers come from the scripted demo.'],
+    busy: ['Scripted mode', ' · live again in a minute', () => 'Lots of questions in the last minute. Live answers return in ' + Math.max(1, Math.ceil((busyUntil - Date.now()) / 1000)) + ' s. Until then, answers come from the scripted demo.'],
+    unavailable: ['Scripted mode', '', () => 'The live AI can’t be reached right now, so answers come from the scripted demo.'],
+  };
+  const renderPill = () => {
+    if (!pill || !usage) return;
+    const st = PILL[usage.state] ? usage.state : 'unavailable';
+    const [label, more, detail] = PILL[st];
+    const live = st === 'live' || st === 'few_left';
+    const secs = Math.max(1, Math.ceil((busyUntil - Date.now()) / 1000));
+    pill.dataset.state = st;
+    pill.querySelector('.u-label').textContent = label;
+    pill.querySelector('.u-more').textContent = st === 'busy' ? ' · live again in ' + secs + ' s' : more;
+    pill.title = detail(usage);
+    if (!meter) return;
+    const pct = live ? usage.percentLeft : 0;
+    meter.dataset.state = st;
+    meter.dataset.choice = choice;
+    if (pick) {
+      pick.querySelector('option[value="auto"]').textContent = 'Auto · ' + SHORT[live ? model : 'scripted'];
+      const g = pick.querySelector('option[value="groq"]');
+      g.disabled = !groqOn;
+      g.textContent = 'GPT-OSS 20B · Groq' + (groqOn ? '' : ' (off)');
+      pick.value = choice;
+    }
+    meter.querySelector('.m-left').textContent = live ? pct + '% left today'
+      : st === 'daily_limit' ? 'Daily AI limit reached'
+        : st === 'busy' ? 'AI back in ' + secs + ' s' : 'AI offline';
+    const bar = meter.querySelector('.u-bar');
+    bar.style.setProperty('--pct', pct + '%');
+    bar.setAttribute('aria-valuenow', String(pct));
+    bar.setAttribute('aria-valuetext', live ? pct + '% of today’s free live answers left' : label);
+    const d = meter.querySelector('.m-detail');
+    const text = !live ? detail(usage)
+      : choice === 'scripted' ? 'You picked résumé answers, so no AI model is used. Pick Auto to ask the live AI.'
+        : note || (st === 'few_left' ? detail(usage) : '');
+    d.hidden = !text;
+    d.textContent = text;
+  };
+  const readModels = (m) => {
+    if (!m || typeof m.groq !== 'boolean') return;
+    groqOn = m.groq;
+    if (!groqOn && choice === 'groq') choice = 'auto';
+  };
+  if (pick) {
+    pick.addEventListener('change', () => {
+      choice = ['auto', 'workers_ai', 'groq', 'scripted'].includes(pick.value) ? pick.value : 'auto';
+      note = '';
+      if (choice === 'workers_ai' || choice === 'groq') model = choice;
+      renderPill();
+    });
+  }
+  const setUsage = (u) => {
+    if (!u || !u.state) return;
+    usage = { state: u.state, percentLeft: Number(u.percentLeft) || 0, retryAfterSec: u.retryAfterSec };
+    clearInterval(tick);
+    tick = null;
+    if (usage.state === 'busy') {
+      busyUntil = Date.now() + (usage.retryAfterSec || 60) * 1000;
+      tick = setInterval(() => {
+        if (Date.now() >= busyUntil) { clearInterval(tick); tick = null; refreshStatus(); } else renderPill();
+      }, 1000);
+    }
+    if (usage.state === 'unavailable') downUntil = Date.now() + 60000;
+    renderPill();
+  };
+  const liveUsable = () => liveOn() && usage && (usage.state === 'live' || usage.state === 'few_left') && Date.now() >= busyUntil && Date.now() >= downUntil;
+
+  const call = async (path, body) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      return await fetch(LIVE.worker.replace(/\/$/, '') + path, body === undefined
+        ? { signal: ctrl.signal }
+        : { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    } finally {
+      clearTimeout(t);
+    }
+  };
+  async function refreshStatus() {
+    try {
+      const r = await call('/status');
+      const j = r.ok ? await r.json() : null;
+      if (j) readModels(j.models);
+      setUsage(j ? j.usage : { state: 'unavailable', percentLeft: 0 });
+    } catch (e) {
+      setUsage({ state: 'unavailable', percentLeft: 0 });
+    }
+  }
+
+  // Turnstile proves a person is asking. It loads only when someone types a first question.
+  let tsLoad = null;
+  const turnstileToken = () => {
+    tsLoad = tsLoad || new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true;
+      sc.onload = () => (window.turnstile ? res(window.turnstile) : rej(new Error('turnstile')));
+      sc.onerror = () => { tsLoad = null; rej(new Error('turnstile')); };
+      document.head.appendChild(sc);
+    });
+    return tsLoad.then((ts) => new Promise((res, rej) => {
+      const box = $('#ts-box');
+      box.textContent = '';
+      const done = setTimeout(() => rej(new Error('turnstile timeout')), 20000);
+      ts.render(box, {
+        sitekey: LIVE.turnstileSiteKey,
+        appearance: 'interaction-only',
+        callback: (token) => { clearTimeout(done); res(token); setTimeout(() => { box.textContent = ''; }, 0); },
+        'error-callback': () => { clearTimeout(done); rej(new Error('turnstile')); },
+        'timeout-callback': () => { clearTimeout(done); rej(new Error('turnstile')); },
+      });
+    }));
+  };
+  const ensureSession = async () => {
+    if (session && session.exp > Date.now() + 30000) return session.token;
+    const token = await turnstileToken();
+    const r = await call('/session', { turnstile: token });
+    if (!r.ok) throw new Error('session ' + r.status);
+    const j = await r.json();
+    session = { token: j.session, exp: Date.now() + (j.ttlSec || 1800) * 1000 };
+    readModels(j.models);
+    setUsage(j.usage);
+    return session.token;
+  };
+  const liveAnswer = async (q) => {
+    const body = async () => ({ q, session: await ensureSession(), history: history.slice(-2), ...(choice === 'auto' ? {} : { model: choice }) });
+    let r = await call('/chat', await body());
+    if (r.status === 401) {
+      session = null;
+      r = await call('/chat', await body());
+    }
+    if (!r.ok) throw new Error('chat ' + r.status);
+    return r.json();
+  };
+
+  // Turns the model's plain text into the same shape the scripted answers use.
+  const toAnswer = (text) => {
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    const p = lines.filter((l) => !/^- /.test(l)).join(' ');
+    const items = lines.filter((l) => /^- /.test(l)).map((l) => {
+      const t = l.slice(2);
+      const m = /^([^:]{2,32}):\s+(.+)$/.exec(t);
+      return m ? [m[1], m[2]] : ['', t];
+    });
+    return { p, items: items.length ? items : null };
+  };
+
+  const askLive = async (q) => {
+    const hello = greetFor(q);
+    if (hello || choice === 'scripted') {
+      askFree(q);
+      return;
+    }
+    runId += 1;
+    const id = runId;
+    if (cur) stopMark();
+    press(null);
+    setBusy(true);
+    userBubble(q);
+    const li = el('li', 'msg agent');
+    const think = el('span', 'thinking');
+    think.innerHTML = '<i></i><i></i><i></i>';
+    li.appendChild(think);
+    log.appendChild(li);
+    scrollLog();
+    cur = { li, ans: null };
+    let s = null;
+    if (liveUsable()) {
+      const t0 = performance.now();
+      try {
+        const r = await liveAnswer(q);
+        if (id !== runId) return; // the visitor pressed stop
+        if (r.provider === 'workers_ai' || r.provider === 'groq') {
+          model = r.provider;
+          note = choice !== 'auto' && choice !== model ? SHORT[choice] + ' had no free answers left or didn’t reply, so ' + SHORT[model] + ' answered.' : '';
+        }
+        setUsage(r.usage);
+        if (r.mode === 'live' || r.mode === 'refusal') {
+          const ms = Math.round(performance.now() - t0);
+          s = { q, ...toAnswer(r.answer), toolsDone: true, tools: [['answer(live_ai, sources="site + résumé")', 'grounded · ' + ms + 'ms']] };
+          s.cites = (r.cites || []).filter((k) => C[k]);
+          if (r.mode === 'refusal') s.next = suggest(q);
+          else history.push({ q, a: r.answer.slice(0, 600) });
+        }
+      } catch (e) {
+        if (id !== runId) return;
+        setUsage({ state: 'unavailable', percentLeft: usage ? usage.percentLeft : 0 });
+      }
+    }
+    if (!s) s = scriptedFor(q, true);
+    think.remove();
+    if (still()) {
+      fillInstant(li, s);
+      cur = null;
+      setBusy(false);
+      return;
+    }
+    try {
+      await animateAgent(li, s, id);
+    } catch (e) {
+      if (e !== STOP) throw e;
+    }
   };
 
   if (log) {
@@ -417,8 +763,22 @@
       const q = input.value.trim();
       if (!q) return;
       input.value = '';
-      askFree(q);
+      if (liveOn()) askLive(q); else askFree(q);
     });
+    if (liveOn() && pill) {
+      pill.hidden = false;
+      if (meter) meter.hidden = false;
+      const input = $('#q');
+      input.maxLength = 300;
+      input.placeholder = 'Ask anything about Taha’s work…';
+      $('label[for="q"]').textContent = 'Ask Taha’s agent a question';
+      const note = $('.c-note');
+      if (note) note.textContent = 'Live AI agent: answers come only from my site and résumé.';
+      const how = $('.foot .how');
+      if (how) how.textContent = 'Plain HTML, CSS and JavaScript on GitHub Pages. The chat agent uses a free AI model through a Cloudflare Worker and answers only from this site and the résumé.';
+      setUsage({ state: 'live', percentLeft: 100 });
+      refreshStatus();
+    }
     if (!still()) {
       log.innerHTML = '';
       setTimeout(() => ask('intro'), 450);
