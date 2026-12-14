@@ -171,10 +171,9 @@ describe('group 10: limits and abuse', () => {
 
   it('10.04 a 21st question in one day from one visitor gets a scripted answer, with no model call', async () => {
     const t = setup();
-    let s = await t.session();
+    const s = await t.session();
     for (let i = 0; i < LIMITS.perIpPerDay; i += 1) {
       t.setNow(t.getNow() + 61_000);
-      if (i % 25 === 24) s = await t.session(); // a session lasts 30 minutes
       expect((await body(await t.chat('Who is Taha?', s))).mode).toBe('live');
     }
     t.setNow(t.getNow() + 61_000);
