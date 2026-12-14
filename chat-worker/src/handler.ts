@@ -1,5 +1,5 @@
 import { LIMITS, LINES } from './config';
-import { checkAnswer, guessCites, parseReply } from './checks';
+import { capitalizeFirst, checkAnswer, guessCites, parseReply } from './checks';
 import { checkInput, greetingReply, looksLikeInjection } from './guard';
 import { ModelError } from './models';
 import { buildMessages, type ChatMessage } from './prompt';
@@ -164,5 +164,5 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     return reply({ mode: 'scripted', reason: 'check_failed', usage: gate.usage });
   }
   const cites = parsed.cites.length ? parsed.cites : guessCites(parsed.text);
-  return reply({ mode: 'live', answer: parsed.text, cites, usage: gate.usage, provider });
+  return reply({ mode: 'live', answer: capitalizeFirst(parsed.text), cites, usage: gate.usage, provider });
 }

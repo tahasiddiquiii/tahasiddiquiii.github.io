@@ -49,7 +49,8 @@ export function checkAnswer(text: string): CheckResult {
   if (RULE_FRAGMENTS.some((f) => lower.includes(f))) return { ok: false, why: 'rules_leak' };
 
   for (const e of text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g) ?? []) {
-    if (e.toLowerCase() !== EMAIL) return { ok: false, why: 'unknown_email' };
+    // A sentence can end right after the address, so drop the full stop that follows it.
+    if (e.replace(/[.-]+$/, '').toLowerCase() !== EMAIL) return { ok: false, why: 'unknown_email' };
   }
   const links = text.match(/\b(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|io|org|net|ai|dev|in|co|app|me|xyz|ly|gg)(?:\/[^\s)]*)?/gi) ?? [];
   for (const l of links) {
@@ -61,6 +62,12 @@ export function checkAnswer(text: string): CheckResult {
 }
 
 // When a model gives no usable SOURCES line, cite the sections whose distinctive words the answer uses.
+// The model sometimes starts with a phrase copied from its rules ("his site and résumé ..."),
+// so give the answer a capital letter.
+export function capitalizeFirst(text: string): string {
+  return /^[a-z]/.test(text) ? text[0].toUpperCase() + text.slice(1) : text;
+}
+
 export function guessCites(text: string): string[] {
   const words = new Set(text.toLowerCase().match(/[a-z][a-z0-9.+-]{4,}/g) ?? []);
   const scored = SECTIONS.map((s) => {

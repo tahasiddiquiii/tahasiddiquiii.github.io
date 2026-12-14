@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAnswer, guessCites, parseReply } from '../src/checks';
+import { capitalizeFirst, checkAnswer, guessCites, parseReply } from '../src/checks';
 import { buildMessages, PROFILE, SYSTEM } from '../src/prompt';
 
 describe('parseReply', () => {
@@ -47,5 +47,23 @@ describe('prompt', () => {
   });
   it('guesses cites when the model gives none', () => {
     expect(guessCites('Call-Analytics turns call transcripts into structured JSON records with Qwen2.5-3B via Ollama.')).toContain('calls');
+  });
+});
+
+describe('found in the live tests', () => {
+  it('passes his email when a sentence ends right after it', () => {
+    expect(checkAnswer('You can email him at siddiquitaha72@gmail.com.')).toEqual({ ok: true });
+    expect(checkAnswer('Email siddiquitaha72@gmail.com, or message him on LinkedIn.')).toEqual({ ok: true });
+  });
+
+  it('still blocks any other email, with or without a full stop', () => {
+    expect(checkAnswer('Write to someone@example.com.')).toMatchObject({ ok: false, why: 'unknown_email' });
+    expect(checkAnswer('Write to siddiquitaha72@gmail.co.')).toMatchObject({ ok: false, why: 'unknown_email' });
+    expect(checkAnswer('Write to siddiquitaha72@gmail.com.evil.io')).toMatchObject({ ok: false });
+  });
+
+  it('starts every answer with a capital letter', () => {
+    expect(capitalizeFirst('his site and résumé don’t discuss salary.')).toBe('His site and résumé don’t discuss salary.');
+    expect(capitalizeFirst('Taha works at StockWiz.')).toBe('Taha works at StockWiz.');
   });
 });
