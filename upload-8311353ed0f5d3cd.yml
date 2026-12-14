@@ -1,0 +1,30 @@
+name: chat-worker checks
+on:
+  pull_request:
+    paths: ['chat-worker/**', 'index.html', 'assets/js/site.js', 'assets/css/site.css', '.github/workflows/chat-worker.yml']
+  push:
+    branches: [main, ai-chat-agent]
+    paths: ['chat-worker/**', 'index.html', 'assets/js/site.js', 'assets/css/site.css', '.github/workflows/chat-worker.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chat-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chat-worker/package-lock.json
+      - run: npm ci
+      - name: Knowledge pack matches the site
+        run: npm run knowledge:check
+      - run: npm run typecheck
+      - name: Worker tests (guardrails, limits, fallback)
+        run: npm test
+      - name: Page tests (chat console in every mode)
+        run: npm run test:page
