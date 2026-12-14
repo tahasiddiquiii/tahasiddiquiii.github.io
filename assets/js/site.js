@@ -108,9 +108,9 @@
   /* ---------- Live agent switch ----------
      Leave `on` false until the Worker is deployed and the Turnstile widget exists. */
   const LIVE = {
-    on: false,
-    worker: '', // the Worker's address, like https://taha-chat.<your-subdomain>.workers.dev
-    turnstileSiteKey: '', // the public site key of the Turnstile widget
+    on: true,
+    worker: 'https://taha-chat.siddiquitaha72.workers.dev', // the chat Worker on Cloudflare
+    turnstileSiteKey: '0x4AAAAAAGvSOx3q7LS9mYvz', // the public site key of the Turnstile widget
   };
   const liveOn = () => Boolean(LIVE.on && LIVE.worker && LIVE.turnstileSiteKey);
 
