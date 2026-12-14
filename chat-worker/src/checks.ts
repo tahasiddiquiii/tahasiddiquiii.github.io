@@ -26,6 +26,8 @@ export function parseReply(raw: string): Parsed {
 const numbersIn = (s: string) =>
   (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,(?=\d{3}\b)/g, '').replace(/[.,]$/, ''));
 const PROFILE_NUMBERS = new Set(numbersIn(PROFILE));
+// A number with its thousands split by a space, a no-break space or a full stop.
+const GROUPED = /(?<![\d.,])\d{1,3}(?:[ \u00A0\u202F\u2009.]\d{3})+(?![\d.,]\d)/g;
 const ALLOWED_LINK = /^(https?:\/\/)?(www\.)?(tahasiddiquiii\.github\.io|github\.com\/tahasiddiquiii(\/(agentic-chat|Call-Analytics))?|linkedin\.com\/in\/taha-siddiqui-7759501a4)\/?$/i;
 const EMAIL = 'siddiquitaha72@gmail.com';
 
@@ -40,7 +42,13 @@ export function checkAnswer(text: string): CheckResult {
   if (!text || text.length < 2) return { ok: false, why: 'empty' };
   if (text.length > LIMITS.maxAnswerChars) return { ok: false, why: 'too_long' };
 
-  for (const n of numbersIn(text)) {
+  // French and some other languages write 5,000 as "5 000" or "5.000". Such a group counts as the
+  // whole number, so "5 000+" passes when the profile has 5,000+, and "10 000" still fails.
+  let rest = text;
+  for (const g of text.match(GROUPED) ?? []) {
+    if (PROFILE_NUMBERS.has(g.replace(/\D/g, ''))) rest = rest.replace(g, ' ');
+  }
+  for (const n of numbersIn(rest)) {
     if (!PROFILE_NUMBERS.has(n)) return { ok: false, why: 'number_not_in_profile:' + n };
   }
 

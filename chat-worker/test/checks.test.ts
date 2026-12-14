@@ -20,6 +20,15 @@ describe('checkAnswer', () => {
     expect(checkAnswer('He did his B.Tech at SAGE University from 2019 to 2023 and is pursuing an M.Tech (2025 – 2027).')).toEqual({ ok: true });
     expect(checkAnswer('Call-Analytics uses Qwen2.5-3B and has 30 unit tests that run in under 1 s.')).toEqual({ ok: true });
   });
+  it('passes profile numbers written the French or Spanish way', () => {
+    expect(checkAnswer('Son moteur traite plus de 5 000 commandes par seconde.')).toEqual({ ok: true });
+    expect(checkAnswer('Son moteur traite 5\u202F000+ commandes par seconde.')).toEqual({ ok: true });
+    expect(checkAnswer('Su motor procesa 5.000+ pedidos por segundo.')).toEqual({ ok: true });
+  });
+  it('still withholds invented numbers written that way', () => {
+    expect(checkAnswer('Son moteur traite 10 000 commandes par seconde.').ok).toBe(false);
+    expect(checkAnswer('Su motor procesa 50.000 pedidos.').ok).toBe(false);
+  });
   it('withholds invented numbers', () => {
     expect(checkAnswer('He has 7 years of experience.').ok).toBe(false);
     expect(checkAnswer('His engine handles 10,000 orders per second.').ok).toBe(false);
