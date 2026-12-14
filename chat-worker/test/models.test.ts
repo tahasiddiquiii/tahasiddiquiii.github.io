@@ -60,6 +60,24 @@ describe('12 reading model replies', () => {
     }
   });
 
+  it('12.09 Groq running out of tokens for the day counts as its daily limit', async () => {
+    const real = globalThis.fetch;
+    const groqEnv = { GROQ_API_KEY: 'k' } as any;
+    const body = (m: string) => JSON.stringify({ error: { message: m, type: 'tokens', code: 'rate_limit_exceeded' } });
+    try {
+      globalThis.fetch = vi.fn(async () => new Response(body('Rate limit reached for model on tokens per day (TPD): Limit 200000, Used 199500. Please try again in 7m.'), { status: 429, headers: { 'x-ratelimit-remaining-requests': '900' } })) as any;
+      const tpd = await callGroq(groqEnv, msgs).catch((x) => x);
+      expect(tpd.dailyLimit).toBe(true);
+      expect(tpd.message).toBe('groq 429 per-day');
+      globalThis.fetch = vi.fn(async () => new Response(body('Rate limit reached for model on tokens per minute (TPM): Limit 8000.'), { status: 429, headers: { 'x-ratelimit-remaining-requests': '900' } })) as any;
+      expect((await callGroq(groqEnv, msgs).catch((x) => x)).dailyLimit).toBe(false);
+      globalThis.fetch = vi.fn(async () => new Response(body('Internal error'), { status: 500 })) as any;
+      expect((await callGroq(groqEnv, msgs).catch((x) => x)).dailyLimit).toBe(false);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+
   it('12.08 Groq is asked for a short, low-effort answer and never sees an empty key', async () => {
     const real = globalThis.fetch;
     try {

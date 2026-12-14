@@ -102,8 +102,12 @@ export async function callGroq(env: Env, messages: ChatMessage[]): Promise<strin
       }),
     });
     if (!res.ok) {
-      const daily = res.status === 429 && res.headers.get('x-ratelimit-remaining-requests') === '0';
-      throw new ModelError('groq ' + res.status, daily);
+      // Groq's free plan caps both requests and tokens per day. A daily cap shows as no requests
+      // left, or as a 429 whose message names the per-day limit (TPD or RPD).
+      const note = res.status === 429 ? await res.text().catch(() => '') : '';
+      const perDay = /per day|\((?:TPD|RPD)\)/i.test(note);
+      const daily = res.status === 429 && (res.headers.get('x-ratelimit-remaining-requests') === '0' || perDay);
+      throw new ModelError('groq ' + res.status + (perDay ? ' per-day' : ''), daily);
     }
     const text = replyText(await res.json()).trim();
     if (!text) throw new ModelError('empty reply');
