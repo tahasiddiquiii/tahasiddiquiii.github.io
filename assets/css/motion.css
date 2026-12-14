@@ -1,0 +1,99 @@
+/* Portfolio v4 motion layer.
+   Everything here sits on top of site.css and can be removed by deleting motion.css, motion.js
+   and the few hooks marked "motion" in index.html. Reduced-motion visitors get a still page. */
+
+/* The particle field sits behind everything; body stays transparent so it shows through. */
+body { background: transparent; }
+#fx {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity 1.2s ease;
+}
+#fx.on { opacity: 1; }
+
+/* Scroll progress line under the header */
+.scroll-progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 30; pointer-events: none; }
+.scroll-progress i {
+  display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, transparent, var(--acc) 30%, var(--acc));
+  box-shadow: 0 0 12px var(--acc);
+}
+
+/* Soft colour orbs that drift at their own depth */
+.hero, .pipeline, .work, .contact { position: relative; }
+.orb {
+  position: absolute; z-index: -1; pointer-events: none; border-radius: 50%;
+  width: var(--s, 420px); height: var(--s, 420px);
+  background: radial-gradient(circle at 50% 50%, var(--orb, rgba(197, 242, 61, .16)), transparent 68%);
+  will-change: translate;
+}
+:root[data-theme="light"] .orb { --orb: rgba(77, 124, 15, .12); }
+.orb.teal { --orb: rgba(61, 214, 242, .11); }
+:root[data-theme="light"] .orb.teal { --orb: rgba(14, 116, 144, .09); }
+
+/* Kinetic headline: letters drop in on load and peel away as the hero scrolls out */
+.kin { display: inline; }
+.kin .w { display: inline-block; white-space: nowrap; }
+.kin .ch { display: inline-block; will-change: transform, translate; }
+.motion .kin .ch { animation: chIn 1s var(--ease) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
+.motion .hero h1 .kin .ch:nth-child(odd) { animation-name: chInAlt; }
+@keyframes chIn {
+  from { opacity: 0; transform: translateY(.55em) rotateX(-80deg) scale(.9); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes chInAlt {
+  from { opacity: 0; transform: translateY(-.45em) rotateX(80deg) scale(.9); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.hero h1 { perspective: 600px; }
+.hero h1 .ch:hover { color: var(--acc); transition: color .2s; }
+
+/* Typewriter line under the name */
+.typer {
+  display: flex; align-items: center; gap: .5ch; margin-top: 18px; min-height: 1.6em;
+  font: 500 clamp(15px, 1.6vw, 19px)/1.4 var(--mono); color: var(--muted);
+}
+.typer .prompt { color: var(--acc); }
+.typer .tw { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.typer .caret { width: .6em; height: 1.15em; flex: none; background: var(--acc); animation: blink 1s steps(2) infinite; box-shadow: 0 0 10px var(--acc); }
+
+/* Section titles: words rise out of a mask when they come into view */
+.split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.split .wi { display: inline-block; }
+.motion .split:not(.words-in) .wi { transform: translateY(105%) rotate(4deg); opacity: 0; }
+.motion .split.words-in .wi {
+  transition: transform .9s var(--ease), opacity .9s var(--ease);
+  transition-delay: calc(var(--i) * 55ms);
+}
+
+/* Big scroll-driven type bands */
+.kinetic {
+  overflow: hidden; padding-block: clamp(18px, 3vw, 40px); border-block: 1px solid var(--line);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  user-select: none;
+}
+.k-row {
+  display: block; width: max-content; white-space: nowrap; will-change: translate;
+  font: 700 clamp(56px, 11vw, 168px)/.95 var(--sans); letter-spacing: -.05em; text-transform: uppercase;
+}
+.k-row span { display: inline-block; padding-right: .35em; }
+.k-row .dot { color: var(--acc); }
+.k-row.outline { color: transparent; -webkit-text-stroke: 1.5px var(--line2); }
+.k-row.outline .hl { -webkit-text-stroke-color: var(--acc); }
+.kinetic .k-row + .k-row { margin-top: .04em; }
+.k-row .skew { display: inline-block; transform: skewX(var(--skew, 0deg)); transition: transform .3s var(--ease); }
+
+/* Marquee leans with scroll speed */
+.marquee ul { transform: skewX(var(--skew, 0deg)); transition: transform .3s var(--ease); }
+
+/* Portrait and cards: a little depth while they pass */
+.portrait { will-change: translate, scale; }
+.motion .contact-card .portrait { clip-path: inset(var(--clip, 0%) 0 0 0 round 20px); }
+
+/* Pointer light trail (desktop) is drawn on the same canvas; nothing to style. */
+
+@media (prefers-reduced-motion: reduce) {
+  #fx { transition: none; }
+  .typer .caret { animation: none; }
+  .k-row { translate: none !important; }
+}
