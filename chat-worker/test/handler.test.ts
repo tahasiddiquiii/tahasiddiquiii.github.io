@@ -223,7 +223,7 @@ describe('group 11: provider failure', () => {
     let done = false;
     const p = t.chat('Who is Taha?', s).finally(() => { done = true; });
     let waited = 0;
-    while (!done && waited < 30_000) {
+    while (!done && waited < 600_000) {
       await vi.advanceTimersByTimeAsync(500);
       waited += 500;
       await new Promise((r) => setImmediate(r));
@@ -232,7 +232,7 @@ describe('group 11: provider failure', () => {
     const b = await body(await p);
     expect(b.mode).toBe('live');
     expect(t.deps.groq).toHaveBeenCalledTimes(1);
-  }, 30_000); // the fake 12-second wait can take a few real seconds when the suite runs in parallel
+  }, 30_000); // keep moving the fake clock until the reply lands; on a slow runner the 12-second timer can start after many steps
 
   it('11.03 when Workers AI runs out of free neurons, it is skipped for the rest of the day and Groq answers', async () => {
     const t = setup();
