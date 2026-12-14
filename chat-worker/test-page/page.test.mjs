@@ -12,7 +12,12 @@ const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
 async function page({ live, reduced = true, routes = {} }) {
   let code = src;
-  if (live) code = code.replace("on: false,", "on: true,").replace("worker: '',", "worker: 'https://w.example',").replace("turnstileSiteKey: '',", "turnstileSiteKey: 'site-key',");
+  // Set the page's LIVE switch for this test, whatever site.js ships with.
+  const set = (on, worker, key) => code
+    .replace(/on: (true|false),/, `on: ${on},`)
+    .replace(/worker: '[^']*',/, `worker: '${worker}',`)
+    .replace(/turnstileSiteKey: '[^']*',/, `turnstileSiteKey: '${key}',`);
+  code = live ? set(true, 'https://w.example', 'site-key') : set(false, '', '');
   const dom = new JSDOM(html, { url: 'https://tahasiddiquiii.github.io/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   w.matchMedia = (q) => ({ matches: q.includes('reduce') ? reduced : false, addEventListener() {}, removeEventListener() {} });
