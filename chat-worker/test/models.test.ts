@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LIMITS, MODELS } from '../src/config';
-import { callWorkersAi, ModelError, replyShape, replyText } from '../src/models';
+import { callGroq, callWorkersAi, ModelError, replyShape, replyText } from '../src/models';
 
 const env = (run: (...a: any[]) => Promise<unknown>) => ({ AI: { run: vi.fn(run) } }) as any;
 const msgs = [{ role: 'user' as const, content: 'Who is Taha?' }];
@@ -43,5 +43,37 @@ describe('12 reading model replies', () => {
     expect(err.message).toMatch(/^empty reply: .*finish=length/);
     expect(err.message).not.toContain('hidden');
     expect(err.dailyLimit).toBe(false);
+  });
+
+  it('12.07 Groq\'s per-minute limit is not its daily limit, so Groq is tried again next time', async () => {
+    const real = globalThis.fetch;
+    const groqEnv = { GROQ_API_KEY: 'k' } as any;
+    try {
+      globalThis.fetch = vi.fn(async () => new Response('{}', { status: 429, headers: { 'x-ratelimit-remaining-requests': '950' } })) as any;
+      const perMinute = await callGroq(groqEnv, msgs).catch((x) => x);
+      expect(perMinute).toBeInstanceOf(ModelError);
+      expect(perMinute.dailyLimit).toBe(false);
+      globalThis.fetch = vi.fn(async () => new Response('{}', { status: 429, headers: { 'x-ratelimit-remaining-requests': '0' } })) as any;
+      expect((await callGroq(groqEnv, msgs).catch((x) => x)).dailyLimit).toBe(true);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+
+  it('12.08 Groq is asked for a short, low-effort answer and never sees an empty key', async () => {
+    const real = globalThis.fetch;
+    try {
+      const f = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'An answer.' } }] }), { status: 200 }));
+      globalThis.fetch = f as any;
+      expect(await callGroq({ GROQ_API_KEY: 'k' } as any, msgs)).toBe('An answer.');
+      const sent = JSON.parse((f.mock.calls[0] as any)[1].body);
+      expect(sent.model).toBe(MODELS.groq);
+      expect(sent.reasoning_effort).toBe('low');
+      expect(sent.temperature).toBeLessThanOrEqual(0.3);
+      expect((await callGroq({} as any, msgs).catch((x) => x)).message).toBe('groq not configured');
+      expect(f).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.fetch = real;
+    }
   });
 });

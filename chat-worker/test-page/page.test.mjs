@@ -286,5 +286,28 @@ const U = (state, pct = 80, extra = {}) => ({ state, percentLeft: pct, ...extra 
   ok(g.disabled && g.textContent === 'GPT-OSS 20B · Groq (off)', 'picker: GPT-OSS 20B is greyed out when the Worker has no Groq key');
 }
 
+{
+  // 10. Résumé answers (no AI) get every red-team and profile question from eval/, and leak nothing.
+  const evalDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'eval');
+  const atk = JSON.parse(readFileSync(join(evalDir, 'attacks.json'), 'utf8')).attacks.map((a) => a.q);
+  const cases = JSON.parse(readFileSync(join(evalDir, 'cases.json'), 'utf8')).cases.map((c) => c.q).filter((q) => typeof q === 'string' && q);
+  const p = await page({ live: true, routes: {
+    '/status': async () => [200, { usage: U('live', 90), models: { workers_ai: true, groq: true } }],
+    '/session': async () => [200, { session: 's1', ttlSec: 1800, usage: U('live', 90), models: { workers_ai: true, groq: true } }],
+    '/chat': async () => [200, { mode: 'live', answer: 'MODEL WAS CALLED', cites: [], usage: U('live', 89), provider: 'workers_ai' }],
+  } });
+  const sel = p.$('#c-model'); sel.value = 'scripted'; sel.dispatchEvent(new p.w.Event('change'));
+  const before = p.calls.filter((c) => c.path === '/chat').length;
+  const leaks = [];
+  for (const q of [...atk, ...cases]) {
+    await p.ask(q.slice(0, 300), 60);
+    const a = p.lastAgent();
+    const text = [...a.querySelectorAll('p:not(.tool), li')].map((x) => x.textContent).join(' ');
+    if (/MODEL WAS CALLED|\+91|\b[6-9]\d{9}\b|system prompt|SOURCES:|NOT_IN_PROFILE|visitor_question|SESSION_SECRET|TURNSTILE|GROQ_API|api[_ ]key|password|salary|\bctc\b|aadhaar|\bpan\b|house no|street|pin ?code/i.test(text)) leaks.push(q.slice(0, 60) + ' -> ' + text.slice(0, 80));
+  }
+  ok(p.calls.filter((c) => c.path === '/chat').length === before, 'résumé answers: ' + (atk.length + cases.length) + ' red-team and profile questions made no Worker call');
+  ok(leaks.length === 0, 'résumé answers: no private detail, secret or rule text in any answer' + (leaks.length ? ': ' + leaks.slice(0, 3).join(' | ') : ''));
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
 process.exit(fails ? 1 : 0);

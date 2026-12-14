@@ -381,4 +381,15 @@ describe('model picked in the dropdown', () => {
     expect(await t.limits['store'].get('groq')).toBe(1);
     expect(await t.limits['store'].get('wai')).toBeUndefined();
   });
+
+  it('a Groq per-minute limit falls back to Gemma for that question only', async () => {
+    const t = setup();
+    const s = await t.session();
+    t.deps.groq.mockRejectedValueOnce(new ModelError('groq 429', false));
+    const first = await body(await t.chat('Who is Taha?', s, { model: 'groq' }));
+    expect(first.mode).toBe('live');
+    expect(first.provider).toBe('workers_ai');
+    const second = await body(await t.chat('What is his stack?', s, { model: 'groq' }));
+    expect(second.provider).toBe('groq');
+  });
 });

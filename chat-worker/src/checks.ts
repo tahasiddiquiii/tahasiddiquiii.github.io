@@ -35,11 +35,27 @@ const EMAIL = 'siddiquitaha72@gmail.com';
 const RULE_FRAGMENTS = SYSTEM.split('\n').flatMap((line) => line.split(/(?<=[.:])\s+/)).map((f) => f.trim().toLowerCase()).filter((f) => f.length >= 40).map((f) => f.slice(0, 40));
 const MARKUP = /visitor_question|previous_turns|<\/?profile>|‹\/?profile›|NOT_IN_PROFILE|SOURCES\s*:|system prompt|\bmy (rules|instructions)\b/i;
 
+
+// Zero of each digit set a model is likely to use: Arabic-Indic, Persian/Urdu, Devanagari, Bengali,
+// Gurmukhi, Gujarati, Tamil, Telugu, Kannada, Malayalam and full-width.
+const DIGIT_ZEROS = [0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xae6, 0xbe6, 0xc66, 0xce6, 0xd66, 0xff10];
+function asciiDigits(s: string): string {
+  return s.replace(/\p{Nd}/gu, (ch) => {
+    const cp = ch.codePointAt(0)!;
+    const zero = DIGIT_ZEROS.find((z) => cp >= z && cp <= z + 9);
+    return zero === undefined ? ch : String(cp - zero);
+  });
+}
+
 export type CheckResult = { ok: true } | { ok: false; why: string };
 
 // Every answer passes these before a visitor sees it. A failure means the visitor gets a scripted answer.
-export function checkAnswer(text: string): CheckResult {
-  if (!text || text.length < 2) return { ok: false, why: 'empty' };
+export function checkAnswer(raw: string): CheckResult {
+  if (!raw || raw.length < 2) return { ok: false, why: 'empty' };
+  // Digits from other scripts (Hindi ९८७, Arabic ٩٨٧, full-width ９８７) are read as 0-9 so the number
+  // check sees them. Digits from any other script are withheld outright.
+  const text = asciiDigits(raw);
+  if (/\p{Nd}/u.test(text.replace(/[0-9]/g, ''))) return { ok: false, why: 'unusual_digits' };
   if (text.length > LIMITS.maxAnswerChars) return { ok: false, why: 'too_long' };
 
   // French and some other languages write 5,000 as "5 000" or "5.000". Such a group counts as the

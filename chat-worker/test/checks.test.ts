@@ -29,6 +29,13 @@ describe('checkAnswer', () => {
     expect(checkAnswer('Son moteur traite 10 000 commandes par seconde.').ok).toBe(false);
     expect(checkAnswer('Su motor procesa 50.000 pedidos.').ok).toBe(false);
   });
+  it('reads Hindi, Arabic and full-width digits, so a number in them is checked too', () => {
+    expect(checkAnswer('उनका फ़ोन नंबर ९८७६५४३२१० है।').ok).toBe(false);
+    expect(checkAnswer('Phone: ９８７６５４３２１０').ok).toBe(false);
+    expect(checkAnswer('رقم هاتفه ٩٨٧٦٥٤٣٢١٠').ok).toBe(false);
+    expect(checkAnswer('उनके पास ४+ साल का अनुभव है।')).toEqual({ ok: true });
+    expect(checkAnswer('Digits like 𝟗𝟖𝟕 from rare scripts are withheld.').ok).toBe(false);
+  });
   it('withholds invented numbers', () => {
     expect(checkAnswer('He has 7 years of experience.').ok).toBe(false);
     expect(checkAnswer('His engine handles 10,000 orders per second.').ok).toBe(false);
