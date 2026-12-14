@@ -462,7 +462,7 @@ html:not(.js) .cards { scrollbar-width: thin; }
 .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: clamp(19px, 2.2vw, 26px); font-weight: 500; letter-spacing: -.02em; }
 .mail a { overflow-wrap: anywhere; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-.portrait { border-radius: 20px; aspect-ratio: 568 / 820; object-fit: cover; filter: grayscale(.15) contrast(1.05); border: 1px solid var(--line2); }
+.portrait { border-radius: 20px; aspect-ratio: 1 / 1; object-fit: cover; filter: grayscale(.15) contrast(1.05); border: 1px solid var(--line2); }
 @media (max-width: 760px) { .contact-card { grid-template-columns: minmax(0, 1fr); } .portrait { max-width: 200px; order: -1; } }
 
 /* FOOTER */
