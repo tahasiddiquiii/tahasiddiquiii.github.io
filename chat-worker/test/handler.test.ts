@@ -214,7 +214,7 @@ describe('group 11: provider failure', () => {
     expect(b.provider).toBe('groq');
   });
 
-  it('11.02 when Workers AI takes over 8 seconds, Groq answers instead', async () => {
+  it('11.02 when Workers AI takes over 12 seconds, Groq answers instead', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const t = setup();
     const never = { run: vi.fn(() => new Promise(() => {})) };
@@ -223,7 +223,7 @@ describe('group 11: provider failure', () => {
     let done = false;
     const p = t.chat('Who is Taha?', s).finally(() => { done = true; });
     let waited = 0;
-    while (!done && waited < 20_000) {
+    while (!done && waited < 30_000) {
       await vi.advanceTimersByTimeAsync(500);
       waited += 500;
       await new Promise((r) => setImmediate(r));
@@ -232,7 +232,7 @@ describe('group 11: provider failure', () => {
     const b = await body(await p);
     expect(b.mode).toBe('live');
     expect(t.deps.groq).toHaveBeenCalledTimes(1);
-  }, 20_000); // the fake 8-second wait can take a few real seconds when the suite runs in parallel
+  }, 30_000); // the fake 12-second wait can take a few real seconds when the suite runs in parallel
 
   it('11.03 when Workers AI runs out of free neurons, it is skipped for the rest of the day and Groq answers', async () => {
     const t = setup();

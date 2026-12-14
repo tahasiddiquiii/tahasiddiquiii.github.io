@@ -618,7 +618,7 @@
 
   const call = async (path, body) => {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 15000);
+    const t = setTimeout(() => ctrl.abort(), 30000);
     try {
       return await fetch(LIVE.worker.replace(/\/$/, '') + path, body === undefined
         ? { signal: ctrl.signal }

@@ -9,7 +9,7 @@ export const LIMITS = {
   workersAiPerDay: 220,
   // Groq free plan for openai/gpt-oss-20b allows 1,000 requests a day; stay well under it.
   groqPerDay: 800,
-  modelTimeoutMs: 8000,
+  modelTimeoutMs: 12000, // Workers AI sometimes takes 8 to 9 seconds
   maxAnswerTokens: 300,
   thinkingRoomTokens: 500, // headroom if Gemma 4 thinks before answering
   maxAnswerChars: 900,
