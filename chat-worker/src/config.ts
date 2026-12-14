@@ -11,6 +11,7 @@ export const LIMITS = {
   groqPerDay: 800,
   modelTimeoutMs: 8000,
   maxAnswerTokens: 300,
+  thinkingRoomTokens: 500, // headroom if Gemma 4 thinks before answering
   maxAnswerChars: 900,
   sessionTtlSec: 30 * 60,
   fewLeftPercent: 15,

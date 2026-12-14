@@ -16,40 +16,71 @@ export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   ]);
 }
 
-// Pulls the text out of the response shapes Workers AI and OpenAI-style APIs use.
+// Pulls the answer text out of the response shapes Workers AI and OpenAI-style APIs use.
+// It skips empty fields, so an empty `response` doesn't hide the text in `choices`, and it
+// never returns a thinking model's reasoning, which isn't meant for visitors.
 export function replyText(r: unknown): string {
   if (typeof r === 'string') return r;
-  if (r && typeof r === 'object') {
-    const o = r as Record<string, any>;
-    if (typeof o.response === 'string') return o.response;
-    const c = o.choices?.[0];
-    if (typeof c?.message?.content === 'string') return c.message.content;
-    if (typeof c?.text === 'string') return c.text;
-    if (o.result) return replyText(o.result);
-  }
+  if (!r || typeof r !== 'object') return '';
+  const o = r as Record<string, any>;
+  const c = Array.isArray(o.choices) ? o.choices[0] : undefined;
+  const found = [o.response, contentText(c?.message?.content), c?.text, o.result ? replyText(o.result) : ''];
+  for (const t of found) if (typeof t === 'string' && t.trim()) return t;
   return '';
 }
 
+function contentText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content
+    .map((p) => (typeof p === 'string' ? p : p && typeof p === 'object' && typeof (p as any).text === 'string' ? (p as any).text : ''))
+    .join('');
+}
+
+// When a reply has no answer text, says what came back instead (field names and sizes only,
+// never the text), so the log shows why.
+export function replyShape(r: unknown): string {
+  if (!r || typeof r !== 'object') return typeof r;
+  const o = r as Record<string, any>;
+  const c = Array.isArray(o.choices) ? o.choices[0] : undefined;
+  const m = c?.message ?? {};
+  const reasoning = String(m.reasoning_content ?? m.reasoning ?? o.reasoning ?? '');
+  return [
+    'keys=' + Object.keys(o).join(','),
+    c ? 'finish=' + c.finish_reason : 'no choices',
+    'message=' + Object.keys(m).join(','),
+    'reasoning=' + reasoning.length,
+  ].join(' ');
+}
+
 // Workers AI on the Free plan. Past 10,000 neurons a day it errors instead of billing.
+// Gemma 4 can think before it answers. Thinking is turned off, and the token cap leaves
+// room in case it thinks anyway, so the answer isn't cut off before it starts.
 export async function callWorkersAi(env: Env, messages: ChatMessage[]): Promise<string> {
+  let r: unknown;
   try {
-    const r = await withTimeout(
+    r = await withTimeout(
       env.AI.run(
         MODELS.workersAi,
-        { messages, max_completion_tokens: LIMITS.maxAnswerTokens, temperature: 0.2 },
+        {
+          messages,
+          max_completion_tokens: LIMITS.maxAnswerTokens + LIMITS.thinkingRoomTokens,
+          temperature: 0.2,
+          chat_template_kwargs: { enable_thinking: false },
+        },
         { rejectIfBusy: true },
       ),
       LIMITS.modelTimeoutMs,
     );
-    const text = replyText(r).trim();
-    if (!text) throw new ModelError('empty reply');
-    return text;
   } catch (e) {
     if (e instanceof ModelError) throw e;
     const msg = String((e as Error)?.message ?? e);
     // 4006: the account used up its free neurons for today.
     throw new ModelError(msg, /4006|neurons?|daily free allocation/i.test(msg));
   }
+  const text = replyText(r).trim();
+  if (!text) throw new ModelError('empty reply: ' + replyShape(r));
+  return text;
 }
 
 // Groq's free plan, used when Workers AI is busy, failing or out for the day.
