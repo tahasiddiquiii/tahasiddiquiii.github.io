@@ -3,8 +3,8 @@ export const LIMITS = {
   maxQuestionChars: 300,
   maxHistoryTurns: 2,
   maxHistoryChars: 600,
-  perIpPerMinute: 30, // TEMP for the live test, back to 5 after
-  perIpPerDay: 220, // TEMP for the live test, back to 20 after
+  perIpPerMinute: 5,
+  perIpPerDay: 20,
   // Workers AI Free: 10,000 neurons a day. About 41 neurons per answer, so 220 leaves headroom.
   workersAiPerDay: 220,
   // Groq free plan for openai/gpt-oss-20b allows 1,000 requests a day; stay well under it.
