@@ -539,16 +539,18 @@
   let session = null; // { token, exp }
   const history = [];
 
-  const timeAt = (sec) => new Date(Date.now() + sec * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  // The reset time is fixed when the Worker reports it, so the text stays right however long the page is open.
+  const timeAt = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const resetIn = (u) => {
     if (u.retryAfterSec) return u.retryAfterSec;
     const n = new Date();
     return Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000);
   };
+  let wake = null; // asks the Worker again once the daily limit resets
   const PILL = {
     live: ['Live AI', '', (u) => u.percentLeft + '% of today’s free live answers left.'],
-    few_left: ['Live AI', ' · few left today', (u) => 'Only ' + u.percentLeft + '% of today’s free live answers left. After that, answers come from the scripted demo until ' + timeAt(resetIn(u)) + ' your time.'],
-    daily_limit: ['Scripted mode', ' · daily AI limit reached', (u) => 'Today’s free live answers are used up. Live answers return at ' + timeAt(resetIn(u)) + ' your time (5:30 AM in India). Until then, answers come from the scripted demo.'],
+    few_left: ['Live AI', ' · few left today', (u) => 'Only ' + u.percentLeft + '% of today’s free live answers left. After that, answers come from the scripted demo until ' + timeAt(u.resetAt) + ' your time.'],
+    daily_limit: ['Scripted mode', ' · daily AI limit reached', (u) => 'Today’s free live answers are used up. Live answers return at ' + timeAt(u.resetAt) + ' your time (5:30 AM in India). Until then, answers come from the scripted demo.'],
     busy: ['Scripted mode', ' · live again in a minute', () => 'Lots of questions in the last minute. Live answers return in ' + Math.max(1, Math.ceil((busyUntil - Date.now()) / 1000)) + ' s. Until then, answers come from the scripted demo.'],
     unavailable: ['Scripted mode', '', () => 'The live AI can’t be reached right now, so answers come from the scripted demo.'],
   };
@@ -603,8 +605,12 @@
   const setUsage = (u) => {
     if (!u || !u.state) return;
     usage = { state: u.state, percentLeft: Number(u.percentLeft) || 0, retryAfterSec: u.retryAfterSec };
+    usage.resetAt = Date.now() + resetIn(usage) * 1000;
     clearInterval(tick);
     tick = null;
+    clearTimeout(wake);
+    wake = null;
+    if (usage.state === 'daily_limit') wake = setTimeout(refreshStatus, Math.min(usage.resetAt - Date.now() + 5000, 2147483647));
     if (usage.state === 'busy') {
       busyUntil = Date.now() + (usage.retryAfterSec || 60) * 1000;
       tick = setInterval(() => {

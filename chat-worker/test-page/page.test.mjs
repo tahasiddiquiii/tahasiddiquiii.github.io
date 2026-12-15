@@ -309,5 +309,23 @@ const U = (state, pct = 80, extra = {}) => ({ state, percentLeft: pct, ...extra 
   ok(leaks.length === 0, 'résumé answers: no private detail, secret or rule text in any answer' + (leaks.length ? ': ' + leaks.slice(0, 3).join(' | ') : ''));
 }
 
+{
+  // 11. A page left open across the daily reset: the reset time stays put, and live answers come back by themselves.
+  let statusCalls = 0;
+  const p = await page({ live: true, routes: {
+    '/status': async () => { statusCalls += 1; return [200, { usage: statusCalls === 1 ? U('daily_limit', 0, { retryAfterSec: 1 }) : U('live', 100), models: { workers_ai: true, groq: true } }]; },
+  } });
+  ok(p.$('#c-usage').dataset.state === 'daily_limit', 'reset: page opens with the daily limit reached');
+  const first = p.$('#c-meter .m-detail').textContent;
+  // Two hours later on the visitor's clock, the page still names the same reset time.
+  const realNow = p.w.Date.now;
+  p.w.Date.now = () => realNow() + 2 * 3600 * 1000;
+  const sel = p.$('#c-model'); sel.value = 'workers_ai'; sel.dispatchEvent(new p.w.Event('change'));
+  p.w.Date.now = realNow;
+  ok(p.$('#c-meter .m-detail').textContent === first, 'reset: the reset time shown does not move while the page is open');
+  await sleep(6500);
+  ok(statusCalls >= 2 && p.$('#c-usage').dataset.state === 'live', 'reset: after the reset the page asks again and shows live answers (' + p.$('#c-usage').dataset.state + ')');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
 process.exit(fails ? 1 : 0);
