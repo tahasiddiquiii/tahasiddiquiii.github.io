@@ -12,7 +12,7 @@ export const LIMITS = {
   modelTimeoutMs: 12000, // Workers AI sometimes takes 8 to 9 seconds
   maxAnswerTokens: 300,
   thinkingRoomTokens: 500, // headroom if Gemma 4 thinks before answering
-  maxAnswerChars: 900,
+  maxAnswerChars: 1200, // a full answer in French or Spanish runs about a quarter longer than in English
   sessionTtlSec: 30 * 60,
   fewLeftPercent: 15,
 } as const;

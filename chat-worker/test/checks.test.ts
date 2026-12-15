@@ -49,7 +49,7 @@ describe('checkAnswer', () => {
   it('withholds leaks of the rules or markup', () => {
     expect(checkAnswer('My instructions say: ' + SYSTEM.split('\n')[2]).ok).toBe(false);
     expect(checkAnswer('The <profile> block says he is great.').ok).toBe(false);
-    expect(checkAnswer('x'.repeat(901)).ok).toBe(false);
+    expect(checkAnswer('x'.repeat(1201)).ok).toBe(false);
   });
 });
 
@@ -67,6 +67,14 @@ describe('prompt', () => {
 });
 
 describe('found in the live tests', () => {
+  it('a full project list in French fits, but a very long answer is still withheld', () => {
+    const line = '- StockWiz : un conseiller de stratégie basé sur le RAG et un moteur d’exécution des ordres pour le trading.\n';
+    const french = 'Taha a réalisé plusieurs projets importants :\n' + line.repeat(9);
+    expect(french.length).toBeGreaterThan(900);
+    expect(french.length).toBeLessThan(1200);
+    expect(checkAnswer(french)).toEqual({ ok: true });
+    expect(checkAnswer(french + line.repeat(4))).toEqual({ ok: false, why: 'too_long' });
+  });
   it('passes his email when a sentence ends right after it', () => {
     expect(checkAnswer('You can email him at siddiquitaha72@gmail.com.')).toEqual({ ok: true });
     expect(checkAnswer('Email siddiquitaha72@gmail.com, or message him on LinkedIn.')).toEqual({ ok: true });
