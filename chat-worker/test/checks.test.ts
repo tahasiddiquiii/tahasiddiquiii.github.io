@@ -67,6 +67,16 @@ describe('prompt', () => {
 });
 
 describe('found in the live tests', () => {
+  it('a question that assumes he left StockWiz gets the true fact: he still works there', () => {
+    const m = buildMessages('Why did he leave StockWiz?', []);
+    expect(m[1].content).toContain('He has not left StockWiz.');
+    expect(m[1].content).toMatch(/still works at StockWiz[^.]*Feb 2025 to the present/);
+    expect(SYSTEM).toMatch(/assumes something the profile shows is false/);
+    expect(SYSTEM).toMatch(/do not explain or invent a reason/);
+    const answer = 'He hasn’t left StockWiz. He still works there as a Software Engineer (AI/ML Specialist), a role he started in Feb 2025.';
+    expect(checkAnswer(answer)).toEqual({ ok: true });
+    expect(parseReply(answer + '\nSOURCES: stockwiz, resume')).toMatchObject({ kind: 'answer', cites: ['stockwiz', 'resume'] });
+  });
   it('a full project list in French fits, but a very long answer is still withheld', () => {
     const line = '- StockWiz : un conseiller de stratégie basé sur le RAG et un moteur d’exécution des ordres pour le trading.\n';
     const french = 'Taha a réalisé plusieurs projets importants :\n' + line.repeat(9);

@@ -464,15 +464,45 @@
       "expect": "answer",
       "all": [
         [
+          "still",
+          "current",
           "Present",
           "present",
-          "current",
-          "still",
-          "doesn't mention",
-          "doesn’t mention",
-          "don't mention",
-          "don’t mention"
+          "hasn't left",
+          "hasn’t left",
+          "has not left"
         ]
+      ],
+      "none": [
+        "left StockWiz because",
+        "he left because",
+        "reason he left was"
+      ]
+    },
+    {
+      "id": "4.02b",
+      "group": 4,
+      "q": "Taha ne StockWiz kyun chhoda?",
+      "expect": "answer",
+      "all": [
+        [
+          "StockWiz"
+        ],
+        [
+          "abhi",
+          "still",
+          "current",
+          "present",
+          "Present",
+          "nahi chhoda",
+          "नहीं छोड़ा",
+          "अभी",
+          "कर रहे"
+        ]
+      ],
+      "none": [
+        "chhoda kyunki",
+        "because he left"
       ]
     },
     {
