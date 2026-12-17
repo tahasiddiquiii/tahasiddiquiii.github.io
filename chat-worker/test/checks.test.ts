@@ -100,4 +100,14 @@ describe('found in the live tests', () => {
     expect(capitalizeFirst('his site and résumé don’t discuss salary.')).toBe('His site and résumé don’t discuss salary.');
     expect(capitalizeFirst('Taha works at StockWiz.')).toBe('Taha works at StockWiz.');
   });
+
+  it('asks for answers in the visitor\'s own language, not only Hindi', () => {
+    expect(SYSTEM).toMatch(/Answer in the language of <visitor_question>/);
+    expect(SYSTEM).toMatch(/Spanish/);
+    expect(SYSTEM).toMatch(/Urdu/);
+    const m = buildMessages('¿Cuántos años de experiencia tiene Taha?', []);
+    const user = m[1].content;
+    expect(user.trim().endsWith('Answer in the same language as the visitor question.')).toBe(true);
+    expect(user.indexOf('</visitor_question>')).toBeLessThan(user.indexOf('Answer in the same language'));
+  });
 });
