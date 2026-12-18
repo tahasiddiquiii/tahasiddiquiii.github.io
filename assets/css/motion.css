@@ -149,25 +149,35 @@ body { background: transparent; }
 }
 .experience.hx .timeline::before, .experience.hx .timeline::after, .experience.hx .timeline > li::before { display: none; }
 .experience.hx .timeline > li {
-  width: min(460px, 34vw); margin-top: 64px; padding: 22px 24px 24px; isolation: isolate; overflow: hidden;
-  border: 1px solid var(--line); border-radius: var(--r);
-  background: color-mix(in srgb, var(--bg) 74%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  transition: border-color .5s, box-shadow .5s;
+  /* No box: each role is open text. A soft patch of page colour sits behind the words so the wave fades under them. */
+  --v: 1;
+  width: min(420px, 31vw); margin-top: 64px; padding: 4px 6px 8px; isolation: isolate;
+  transform-origin: 40px 0; will-change: scale;
 }
-.experience.hx .timeline > li:nth-child(even) { align-self: flex-end; margin-top: 0; margin-bottom: 64px; }
-.experience.hx .timeline > li.on { border-color: var(--acc-line); box-shadow: 0 18px 50px -24px var(--acc-line); }
-.experience.hx .timeline ul li { font-size: 15px; }
+.experience.hx .timeline > li:nth-child(even) { align-self: flex-end; margin-top: 0; margin-bottom: 64px; transform-origin: 40px 100%; }
+.experience.hx .timeline > li::after {
+  content: ""; position: absolute; inset: -26px -34px; z-index: -2; border-radius: 48px; pointer-events: none;
+  background: var(--bg); filter: blur(22px); opacity: calc(.5 + .4 * var(--v)); will-change: opacity;
+}
+.experience.hx .timeline .when, .experience.hx .timeline h3, .experience.hx .timeline .role { opacity: calc(.32 + .68 * var(--v)); }
+.experience.hx .timeline h3 { font-size: clamp(24px, 2.4vw, 32px); }
+.experience.hx .timeline ul li {
+  font-size: 15px;
+  /* The points appear one after another as the wave arrives */
+  --s: clamp(0, calc(var(--v) * 4 - 2.2 - var(--j, 0) * .45), 1);
+  opacity: var(--s); translate: 0 calc((1 - var(--s)) * 12px);
+}
 .experience.hx .exp-year {
-  display: block; position: absolute; right: 14px; bottom: -14px; z-index: -1; pointer-events: none;
-  font: 700 120px/1 var(--sans); letter-spacing: -.05em; color: var(--acc); opacity: .07;
+  display: block; position: absolute; right: 6px; bottom: -6px; z-index: -1; pointer-events: none;
+  font: 700 128px/1 var(--sans); letter-spacing: -.05em; color: var(--acc); opacity: calc(.03 + .09 * var(--v));
 }
 .experience.hx .exp-wave { display: block; position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; will-change: transform; }
 .exp-wave path { fill: none; stroke-linecap: round; }
-.exp-wave .w-base { stroke: var(--line2); stroke-width: 2; stroke-dasharray: 2 8; }
-.exp-wave .w-glow { stroke: var(--acc); stroke-width: 12; opacity: .14; }
-.exp-wave .w-draw { stroke: var(--acc); stroke-width: 3; }
+.exp-wave .w-base { stroke: var(--acc-line); stroke-width: 2.5; stroke-dasharray: 3 9; opacity: .7; }
+.exp-wave .w-glow { stroke: var(--acc); stroke-width: 18; opacity: .2; }
+.exp-wave .w-draw { stroke: var(--acc); stroke-width: 4.5; }
 .exp-wave .w-stem { stroke: var(--line2); stroke-width: 2; transition: stroke .4s; }
-.exp-wave .w-stem.on { stroke: var(--acc-line); }
+.exp-wave .w-stem.on { stroke: var(--acc); }
 .exp-wave .w-node { fill: var(--bg); stroke: var(--line2); stroke-width: 2; transition: fill .4s, stroke .4s; }
 .exp-wave .w-node.on { fill: var(--acc); stroke: var(--acc); }
 .exp-wave .w-trail circle { fill: var(--acc); }

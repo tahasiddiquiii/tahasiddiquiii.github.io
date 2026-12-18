@@ -420,13 +420,14 @@
       yr.setAttribute('aria-hidden', 'true');
       yr.textContent = m ? m[0] : '';
       li.append(yr);
+      $$('ul > li', li).forEach((b, j) => b.style.setProperty('--j', j));
     });
     const tg = mk('g', 'w-wTrail');
     for (let k = 0; k < 18; k++) { const c = mk('circle', '', tg); trailDots.push(c); }
     wHalo = mk('circle', 'w-halo');
-    wHalo.setAttribute('r', '16');
+    wHalo.setAttribute('r', '22');
     wHead = mk('circle', 'w-head');
-    wHead.setAttribute('r', '6');
+    wHead.setAttribute('r', '8');
     view.prepend(wave);
     view.addEventListener('pointermove', (e) => {
       if (!hxOn) return;
@@ -456,6 +457,8 @@
     roles.forEach((li, i) => {
       li.classList.remove('on');
       li.style.rotate = '';
+      li.style.scale = '';
+      li.style.removeProperty('--v');
       roleKids[i].forEach((k) => { k.style.translate = ''; });
       const yr = $('.exp-year', li); if (yr) yr.style.translate = '';
     });
@@ -553,7 +556,7 @@
       const hx = ptr.li === li ? ptr.nx : 0, hy = ptr.li === li ? ptr.ny : 0;
       t.x += (hx - t.x) * 0.12; t.y += (hy - t.y) * 0.12;
       if (Math.abs(hx - t.x) > 0.005 || Math.abs(hy - t.y) > 0.005) tilting = true;
-      const deg = Math.hypot(t.x, t.y) * 5;
+      const deg = Math.hypot(t.x, t.y) * 3;
       li.style.rotate = deg < 0.05 ? '' : (-t.y).toFixed(3) + ' ' + t.x.toFixed(3) + ' 0 ' + deg.toFixed(2) + 'deg';
     });
     const busy = moving || bend || tilting || ptr.on || wTrail.length && (Math.abs(wTrail[0].x - headX) > 0.5);
@@ -591,6 +594,13 @@
       n.dot.classList.toggle('on', on);
       n.stem.classList.toggle('on', on);
       if (on) idx = i;
+      // Reveal: a role waits small and faint, grows to full size as the wave reaches it, then eases back a little once the wave moves on
+      const d = headX - n.x, A = hxVW * 0.3;
+      const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+      const v = d < 0 ? ease((d + A) / A) : 1 - 0.35 * ease((d - hxVW * 0.18) / A);
+      n.li.style.setProperty('--v', v.toFixed(3));
+      n.li.style.scale = (0.6 + 0.4 * v).toFixed(4);
+      n.dot.setAttribute('r', (7 + 5 * Math.max(0, 1 - Math.abs(d) / (hxVW * 0.12))).toFixed(2));
       // Parallax: the date, title, role and points of each role slide at different speeds; the big year slides slowest
       const r = (n.li.offsetLeft + n.li.offsetWidth / 2 - hxShift - hxVW / 2) / hxVW;
       const kids = roleKids[i];
