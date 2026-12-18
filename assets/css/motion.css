@@ -225,5 +225,13 @@ body { background: transparent; }
   .motion .pipeline.driven .spans li > * { display: none; }
   .motion .pipeline.driven .spans li.done { background: var(--muted); }
   .motion .pipeline.driven .spans li.on { background: var(--acc); box-shadow: 0 0 12px var(--acc); }
-  .motion .pipeline.driven .stages li { min-height: 44vh; }
+  .motion .pipeline.driven .stages li { min-height: 34vh; }
+}
+
+/* Selected work pinned on a phone: tighter cards, and no swipe hint (an up or down swipe now moves the projects) */
+@media (max-width: 600px) {
+  .work.pinned .head-row p { display: none; }
+  .work.pinned .card { padding: 20px; gap: 10px; }
+  .work.pinned .card .big { font-size: 34px; margin: 4px 0 2px; }
+  .work.pinned .card > p:not(.where):not(.big) { font-size: 15px; }
 }

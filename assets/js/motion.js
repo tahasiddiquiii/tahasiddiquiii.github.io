@@ -349,9 +349,12 @@
     if (!pin || !track || pinCards.length < 2) return;
     const headH = topBar ? topBar.offsetHeight : 64;
     const vh = vhOf();
+    // Measure in the pinned layout (a phone tightens the cards when pinned), then drop it again if it doesn't fit
+    const was = pinOn;
+    if (!was) work.classList.add('pinned');
     const max = track.scrollWidth - track.clientWidth;
     const ph = pin.offsetHeight;
-    if (still() || max < 40 || ph + headH + 16 > vh) { unpin(); return; }
+    if (still() || max < 40 || ph + headH + 16 > vh) { if (!was) work.classList.remove('pinned'); unpin(); return; }
     const top = Math.max(headH + 12, Math.round(headH + (vh - headH - ph) / 2));
     pinMax = max;
     // A short still moment when the section arrives and before it leaves, then about 1.2px of scroll per pixel of slide
