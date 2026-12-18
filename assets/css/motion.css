@@ -20,6 +20,14 @@ body { background: transparent; }
 
 /* Soft colour orbs that drift at their own depth */
 .hero, .pipeline, .work, .contact { position: relative; }
+/* Below 1320px each section spans the screen, so its orbs are cut at the screen's sides (not top or bottom):
+   they must never make the page wider than the phone and let it slide sideways. */
+@media (max-width: 1320px) { .hero, .pipeline, .work, .contact { overflow-x: clip; } }
+/* Older browsers without overflow: clip: hide the orbs on narrow screens rather than let them widen the page */
+@supports not (overflow: clip) {
+  body { overflow-x: hidden; }
+  @media (max-width: 1320px) { .orb { display: none; } }
+}
 .orb {
   position: absolute; z-index: -1; pointer-events: none; border-radius: 50%;
   width: var(--s, 420px); height: var(--s, 420px);

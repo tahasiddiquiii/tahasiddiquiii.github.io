@@ -58,7 +58,10 @@
 
   // Dark/Light résumé switches: radio groups with arrow-key support
   $$('.seg').forEach((seg) => {
+    // The Dark/Light switch looks like a theme switch, so it switches the site theme too (and the
+    // theme switch resets every résumé switch to match), keeping the two in step.
     const pick = (v, focus) => {
+      if (v !== currentTheme()) applyTheme(v, true);
       resumeChoice = v;
       syncResume();
       if (focus) { const b = seg.querySelector('[data-ver="' + v + '"]'); if (b) b.focus(); }
@@ -796,11 +799,6 @@
   const palQ = $('#pal-q');
   const palList = $('#pal-list');
   const openBtn = $('#open-palette');
-  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  if (!isMac && openBtn) {
-    const mod = $('.kbtn .mod');
-    if (mod) mod.textContent = 'Ctrl ';
-  }
   let opener = null;
   let active = 0;
   let shown = [];
@@ -900,12 +898,6 @@
     });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) closePal(); });
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); closePal(); });
-    document.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (dlg.open) closePal(); else openPal();
-      }
-    });
   }
 
   /* ---------- Carousel: buttons, arrow keys, mouse drag, progress ---------- */

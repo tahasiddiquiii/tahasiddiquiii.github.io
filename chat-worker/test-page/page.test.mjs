@@ -327,5 +327,28 @@ const U = (state, pct = 80, extra = {}) => ({ state, percentLeft: pct, ...extra 
   ok(statusCalls >= 2 && p.$('#c-usage').dataset.state === 'live', 'reset: after the reset the page asks again and shows live answers (' + p.$('#c-usage').dataset.state + ')');
 }
 
+{
+  // 12. Header and résumé switch: no Ctrl+K hint or shortcut; the Dark/Light switch also switches the site theme.
+  const p = await page({ live: false });
+  const root = p.w.document.documentElement;
+  ok(!p.w.document.querySelector('.kbtn kbd') && !/Ctrl|⌘/.test(p.$('#open-palette').textContent), 'header: no Ctrl+K hint on the search button');
+  let opened = 0;
+  p.w.HTMLDialogElement.prototype.showModal = function () { opened += 1; };
+  p.w.document.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+  p.w.document.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
+  ok(opened === 0, 'header: Ctrl+K and Cmd+K do nothing');
+  p.$('#open-palette').click();
+  ok(opened === 1, 'header: the search button still opens the search');
+  const seg = p.w.document.querySelector('.seg');
+  const other = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  seg.querySelector('[data-ver="' + other + '"]').click();
+  ok(root.getAttribute('data-theme') === other, 'résumé switch: picking ' + other + ' switches the site theme to ' + other);
+  ok([...p.w.document.querySelectorAll('.seg [data-ver="' + other + '"]')].every((b) => b.getAttribute('aria-checked') === 'true'), 'résumé switch: every Dark/Light switch shows ' + other);
+  ok(p.w.document.querySelector('a.nav-resume').getAttribute('href').endsWith(other === 'light' ? '_Light.pdf' : 'FDE.pdf'), 'résumé switch: the résumé download follows the pick');
+  p.$('#theme-toggle').click();
+  const back = other === 'light' ? 'dark' : 'light';
+  ok(root.getAttribute('data-theme') === back && seg.querySelector('[data-ver="' + back + '"]').getAttribute('aria-checked') === 'true', 'theme switch: the résumé switch follows the site theme back to ' + back);
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
 process.exit(fails ? 1 : 0);
