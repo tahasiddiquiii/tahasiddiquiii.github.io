@@ -151,10 +151,10 @@ body { background: transparent; }
 .experience.hx .timeline > li {
   /* No box: each role is open text. A soft patch of page colour sits behind the words so the wave fades under them. */
   --v: 1;
-  width: min(420px, 31vw); margin-top: 64px; padding: 4px 6px 8px; isolation: isolate;
+  width: min(420px, 31vw); margin-top: var(--hx-lane, 64px); padding: 4px 6px 8px; isolation: isolate;
   transform-origin: 40px 0; will-change: scale;
 }
-.experience.hx .timeline > li:nth-child(even) { align-self: flex-end; margin-top: 0; margin-bottom: 64px; transform-origin: 40px 100%; }
+.experience.hx .timeline > li:nth-child(even) { align-self: flex-end; margin-top: 0; margin-bottom: var(--hx-lane, 64px); transform-origin: 40px 100%; }
 .experience.hx .timeline > li::after {
   content: ""; position: absolute; inset: -26px -34px; z-index: -2; border-radius: 48px; pointer-events: none;
   background: var(--bg); filter: blur(22px); opacity: calc(.5 + .4 * var(--v)); will-change: opacity;
@@ -184,3 +184,46 @@ body { background: transparent; }
 .exp-wave .w-head { fill: var(--acc); }
 .exp-wave .w-halo { fill: var(--acc); opacity: .18; animation: haloPulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes haloPulse { 50% { transform: scale(1.5); opacity: .08; } }
+
+/* ---------- Phones and tablets: the same scroll rides as a desktop, tuned for touch ---------- */
+
+/* Pinned rows: an up or down swipe moves the page (and so the row); the row itself never scrolls under the finger,
+   so the page and the row can't pull against each other and the row can't get stuck */
+.touch-rides .work.pinned .cards { overflow-x: hidden; touch-action: pan-y; }
+.touch-rides .experience.hx .exp-view { touch-action: pan-y; }
+
+/* Experience ride on a phone: narrower roles, closer wave lanes, smaller type */
+@media (max-width: 699px) {
+  .experience.hx .timeline { gap: 40px; perspective: none; }
+  .experience.hx .timeline > li { width: min(82vw, 360px); transform-origin: 24px 0; }
+  .experience.hx .timeline > li:nth-child(even) { transform-origin: 24px 100%; }
+  .experience.hx .timeline > li::after { inset: -14px -16px; border-radius: 32px; filter: blur(14px); }
+  .experience.hx .timeline h3 { font-size: 22px; }
+  .experience.hx .timeline ul { gap: 6px; margin-top: 6px; }
+  .experience.hx .timeline ul li { font-size: 14px; line-height: 1.45; }
+  .experience.hx .exp-year { font-size: 84px; }
+  .experience.hx .exp-side .head { margin-bottom: 8px; }
+}
+
+/* Pipeline on a phone: the trace shrinks to a slim bar of eight steps that stays under the header
+   while the layers scroll beneath it, lighting up the step you're reading */
+@media (max-width: 900px) {
+  .motion .pipe-side, .motion .pipe-stick { display: contents; }
+  .motion .pipeline.driven .pipe-grid { gap: 24px; }
+  .motion .pipeline.driven .trace {
+    position: sticky; top: 72px; z-index: 5; padding: 12px 14px; gap: 10px;
+    background: color-mix(in srgb, var(--bg2) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .6);
+  }
+  .motion .pipeline.driven .trace figcaption { display: none; }
+  .motion .pipeline.driven .spans { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+  .motion .pipeline.driven .spans li {
+    display: block; height: 5px; padding: 0; border: 0; border-radius: 5px; background: var(--line2);
+    transition: background .4s, box-shadow .4s;
+  }
+  .motion .pipeline.driven .spans li > * { display: none; }
+  .motion .pipeline.driven .spans li.done { background: var(--muted); }
+  .motion .pipeline.driven .spans li.on { background: var(--acc); box-shadow: 0 0 12px var(--acc); }
+  .motion .pipeline.driven .stages li { min-height: 44vh; }
+}

@@ -11,6 +11,34 @@
   const fine = window.matchMedia('(pointer: fine)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   if (!still()) root.classList.add('motion');
+  // Touch screens get the same scroll rides as a desktop, tuned for swipes
+  if (!fine) root.classList.add('touch-rides');
+  // On a phone the browser bar slides in and out while scrolling and changes the screen height a little.
+  // Pinned sections measure against the smaller height seen at this width, so they never jump mid-scroll.
+  let sW = window.innerWidth, sVH = window.innerHeight;
+  const vhOf = () => {
+    if (fine) return window.innerHeight;
+    const h = window.innerHeight;
+    if (Math.abs(window.innerWidth - sW) > 40) { sW = window.innerWidth; sVH = h; }
+    else if (h > sVH * 0.75) sVH = Math.min(sVH, h);
+    return sVH;
+  };
+  // On a touch screen a sideways swipe over a pinned row moves the page instead, so it carries the row along
+  const swipeScrolls = (el, active) => {
+    let sx = 0, sy = 0, lx = 0, mode = 0;
+    el.addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = lx = t.clientX; sy = t.clientY; mode = 0; }, { passive: true });
+    el.addEventListener('touchmove', (e) => {
+      if (!active() || e.touches.length > 1) return;
+      const t = e.touches[0];
+      if (!mode) {
+        const dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy);
+        if (dx < 8 && dy < 8) return;
+        mode = dx > dy ? 1 : 2;
+      }
+      if (mode === 1) window.scrollBy({ top: (lx - t.clientX) * 1.3, behavior: 'instant' });
+      lx = t.clientX;
+    }, { passive: true });
+  };
 
   /* ---------- Text splitting (real text stays for screen readers) ---------- */
   const h1 = $('.hero h1');
@@ -320,10 +348,10 @@
   const measurePin = () => {
     if (!pin || !track || pinCards.length < 2) return;
     const headH = topBar ? topBar.offsetHeight : 64;
-    const vh = window.innerHeight;
+    const vh = vhOf();
     const max = track.scrollWidth - track.clientWidth;
     const ph = pin.offsetHeight;
-    if (still() || !pinQ.matches || max < 40 || ph + headH + 24 > vh) { unpin(); return; }
+    if (still() || max < 40 || ph + headH + 16 > vh) { unpin(); return; }
     const top = Math.max(headH + 12, Math.round(headH + (vh - headH - ph) / 2));
     pinMax = max;
     // A short still moment when the section arrives and before it leaves, then about 1.2px of scroll per pixel of slide
@@ -367,6 +395,7 @@
       goCard(k, true);
     }, true);
     document.addEventListener('pointerdown', (e) => { if (pinOn && track.contains(e.target)) e.stopPropagation(); }, true);
+    swipeScrolls(track, () => pinOn);
     track.addEventListener('wheel', (e) => {
       if (!pinOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
@@ -391,7 +420,7 @@
   const roles = tl ? $$(':scope > li', tl) : [];
   let lastY = -1;
   const SVGNS = 'http://www.w3.org/2000/svg';
-  let hxOn = false, hxStart = 0, hxHold = 0, hxRun = 1, hxMax = 0, hxShift = 0, hxH = 0, hxW = 0, hxVW = 0, hxIdx = -1;
+  let hxLane = 64, hxOn = false, hxStart = 0, hxHold = 0, hxRun = 1, hxMax = 0, hxShift = 0, hxH = 0, hxW = 0, hxVW = 0, hxIdx = -1;
   let view = null, wave = null, wBase = null, wGlow = null, wDraw = null, wHead = null, wHalo = null;
   const nodes = [], wTrail = [], trailDots = [];
   const ptr = { on: false, x: 0, y: 0, li: null, nx: 0, ny: 0 };
@@ -430,7 +459,7 @@
     wHead.setAttribute('r', '8');
     view.prepend(wave);
     view.addEventListener('pointermove', (e) => {
-      if (!hxOn) return;
+      if (!hxOn || e.pointerType !== 'mouse') return;
       const r = view.getBoundingClientRect();
       ptr.on = true; ptr.x = e.clientX - r.left + hxShift; ptr.y = e.clientY - r.top;
       // The role under the mouse tips toward it
@@ -439,6 +468,7 @@
       if (li) { const b = li.getBoundingClientRect(); ptr.nx = ((e.clientX - b.left) / b.width) * 2 - 1; ptr.ny = ((e.clientY - b.top) / b.height) * 2 - 1; }
     });
     view.addEventListener('pointerleave', () => { ptr.on = false; ptr.li = null; });
+    swipeScrolls(view, () => hxOn);
     view.addEventListener('wheel', (e) => {
       if (!hxOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
@@ -451,7 +481,7 @@
     if (!hxOn) return;
     hxOn = false;
     exp.classList.remove('hx');
-    ['--hx-extra', '--hx-top', '--hx-h', '--hx-pl', '--hx-pr'].forEach((v) => exp.style.removeProperty(v));
+    ['--hx-extra', '--hx-top', '--hx-h', '--hx-pl', '--hx-pr', '--hx-lane'].forEach((v) => exp.style.removeProperty(v));
     tl.style.transform = '';
     if (wave) wave.style.transform = '';
     roles.forEach((li, i) => {
@@ -468,8 +498,8 @@
   const measureHx = () => {
     if (!view) return;
     const headH = topBar ? topBar.offsetHeight : 64;
-    const vh = window.innerHeight;
-    if (still() || !pinQ.matches) { unHx(); return; }
+    const vh = vhOf();
+    if (still()) { unHx(); return; }
     const was = hxOn;
     exp.classList.add('hx');
     const vr = view.getBoundingClientRect();
@@ -478,14 +508,17 @@
     exp.style.setProperty('--hx-pl', pl + 'px');
     exp.style.setProperty('--hx-pr', pl + 'px');
     exp.style.setProperty('--hx-h', 'auto');
+    // Phones get narrower roles and closer wave lanes so the ride fits the screen
+    hxLane = view.clientWidth < 700 ? 40 : 64;
+    exp.style.setProperty('--hx-lane', hxLane + 'px');
     const cardH = Math.max(...roles.map((li) => li.offsetHeight));
-    hxH = cardH + 2 * 64 + 8;
+    hxH = cardH + 2 * hxLane + 8;
     exp.style.setProperty('--hx-h', hxH + 'px');
     const gh = expGrid.offsetHeight;
     hxVW = view.clientWidth;
     hxW = tl.scrollWidth;
     hxMax = Math.max(0, hxW - hxVW);
-    if (gh + headH + 24 > vh || hxMax < 40) { hxOn = true; unHx(); if (!was) exp.classList.remove('hx'); return; }
+    if (gh + headH + 16 > vh || hxMax < 40) { hxOn = true; unHx(); if (!was) exp.classList.remove('hx'); return; }
     hxOn = true;
     const top = Math.max(headH + 12, Math.round(headH + (vh - headH - gh) / 2));
     hxHold = Math.round(vh * 0.12);
@@ -498,9 +531,9 @@
     wave.setAttribute('viewBox', '0 0 ' + hxW + ' ' + hxH);
     nodes.forEach((n, i) => {
       const up = i % 2 === 0;
-      n.x = n.li.offsetLeft + 40;
-      n.y = up ? 26 : hxH - 26;
-      n.cardY = up ? 64 : hxH - 64;
+      n.x = n.li.offsetLeft + (hxLane < 64 ? 24 : 40);
+      n.y = up ? hxLane * 0.4 : hxH - hxLane * 0.4;
+      n.cardY = up ? hxLane : hxH - hxLane;
     });
     const mid = hxH / 2;
     ends = [{ x: Math.max(0, nodes[0].x - pl - 40), y: mid }, { x: hxW - 10, y: mid }];
@@ -599,14 +632,16 @@
       const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
       const v = d < 0 ? ease((d + A) / A) : 1 - 0.35 * ease((d - hxVW * 0.18) / A);
       n.li.style.setProperty('--v', v.toFixed(3));
-      n.li.style.scale = (0.6 + 0.4 * v).toFixed(4);
+      const lo = hxLane < 64 ? 0.74 : 0.6;
+      n.li.style.scale = (lo + (1 - lo) * v).toFixed(4);
       n.dot.setAttribute('r', (7 + 5 * Math.max(0, 1 - Math.abs(d) / (hxVW * 0.12))).toFixed(2));
       // Parallax: the date, title, role and points of each role slide at different speeds; the big year slides slowest
       const r = (n.li.offsetLeft + n.li.offsetWidth / 2 - hxShift - hxVW / 2) / hxVW;
       const kids = roleKids[i];
-      kids.forEach((k, j) => { const f = kids.length > 1 ? j / (kids.length - 1) - 0.5 : 0; k.style.translate = (-r * f * 44).toFixed(1) + 'px 0'; });
+      const amp = hxLane < 64 ? 0.6 : 1;
+      kids.forEach((k, j) => { const f = kids.length > 1 ? j / (kids.length - 1) - 0.5 : 0; k.style.translate = (-r * f * 44 * amp).toFixed(1) + 'px 0'; });
       const yr = n.li.lastElementChild;
-      if (yr && yr.classList.contains('exp-year')) yr.style.translate = (r * 140).toFixed(1) + 'px 0';
+      if (yr && yr.classList.contains('exp-year')) yr.style.translate = (r * 140 * amp).toFixed(1) + 'px 0';
     });
     if (idx !== hxIdx) { hxIdx = idx; roles.forEach((li, i) => li.classList.toggle('on', i === idx)); }
   };
@@ -645,10 +680,15 @@
     for (const p of par) {
       // Nothing drifts inside the held-still work section
       if (pinOn && pin.contains(p.el)) { if (p.el.style.translate) p.el.style.translate = ''; continue; }
-      // Side-by-side hero columns only: stacked on a phone they would drift into each other
-      if (p.wideOnly && !wideQ.matches) { if (p.el.style.translate) p.el.style.translate = ''; continue; }
       const mid = p.top + p.h / 2 - (y + vh / 2);
       if (Math.abs(mid) > vh * 1.6 + p.h) continue;
+      // Stacked hero columns on a phone: the text only ever drifts up and the chat only ever drifts down,
+      // so they pull apart and never cover each other
+      if (p.wideOnly && !wideQ.matches) {
+        const m = p.speed < 0 ? Math.min(0, mid) : Math.max(0, mid);
+        p.el.style.translate = '0 ' + (m * Math.abs(p.speed) * 1.5).toFixed(1) + 'px';
+        continue;
+      }
       p.el.style.translate = '0 ' + (mid * p.speed).toFixed(1) + 'px';
     }
     // Background gradients cross the screen from one corner to the other over the whole page
@@ -661,19 +701,21 @@
     // Layers and roles come together as they reach the middle of the screen
     for (const d of depth) {
       if (hxOn && !d.slide) continue;
-      if (!wideQ.matches) {
-        if (d.set) { d.kids.forEach((k) => { k.style.translate = ''; }); d.el.style.translate = ''; d.set = false; }
-        continue;
-      }
+      const wide = wideQ.matches;
       const mid = d.top + d.h / 2 - (y + vh / 2);
       if (Math.abs(mid) > vh * 1.3 + d.h) continue;
       const r = clamp(mid / vh, -1, 1);
       const n = d.kids.length;
+      const amp = wide ? 56 : 30;
       d.kids.forEach((k, i) => {
         const f = n > 1 ? i / (n - 1) - 0.5 : 0;
-        k.style.translate = '0 ' + (r * f * 56).toFixed(1) + 'px';
+        k.style.translate = '0 ' + (r * f * amp).toFixed(1) + 'px';
       });
-      if (d.slide) d.el.style.translate = (r * r * 48).toFixed(1) + 'px 0';
+      // Wide screens: layers glide in from the side. Phones: they fade up from a little lower instead
+      if (d.slide) {
+        if (wide) { d.el.style.translate = (r * r * 48).toFixed(1) + 'px 0'; d.el.style.opacity = ''; }
+        else { d.el.style.translate = ''; d.el.style.opacity = (1 - clamp(r - 0.35, 0, 1) * 0.8).toFixed(3); }
+      }
       d.set = true;
     }
     // Hero letters peel apart as you scroll past the name

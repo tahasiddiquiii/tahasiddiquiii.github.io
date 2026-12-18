@@ -962,15 +962,16 @@
   };
   if ('IntersectionObserver' in window && stages.length) {
     const stageIO = new IntersectionObserver((entries) => {
-      if (still() || !wide.matches) return;
+      if (still()) return;
       entries.forEach((en) => { if (en.isIntersecting) setStage(Number(en.target.dataset.i)); });
     }, { rootMargin: '-45% 0px -45% 0px' });
     stages.forEach((s) => stageIO.observe(s));
     const pipe = $('#pipeline');
-    if (!still() && wide.matches) { pipe.classList.add('driven'); setStage(0); }
+    // Every screen size: on a phone the trace becomes a slim bar that stays at the top while the layers scroll under it
+    if (!still()) { pipe.classList.add('driven'); setStage(0); }
     const clearStage = () => {
-      pipe.classList.toggle('driven', !still() && wide.matches);
-      if (still() || !wide.matches) {
+      pipe.classList.toggle('driven', !still());
+      if (still()) {
         stages.forEach((s) => s.classList.remove('on'));
         spans.forEach((s) => s.classList.remove('on', 'done'));
         if (traceState) traceState.textContent = '8 spans';
