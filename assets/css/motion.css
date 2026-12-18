@@ -20,13 +20,13 @@ body { background: transparent; }
 
 /* Soft colour orbs that drift at their own depth */
 .hero, .pipeline, .work, .contact { position: relative; }
-/* Below 1320px each section spans the screen, so its orbs are cut at the screen's sides (not top or bottom):
+/* Below 1600px each section spans the screen, so its orbs are cut at the screen's sides (not top or bottom):
    they must never make the page wider than the phone and let it slide sideways. */
-@media (max-width: 1320px) { .hero, .pipeline, .work, .contact { overflow-x: clip; } }
+@media (max-width: 1600px) { .hero, .pipeline, .work, .contact { overflow-x: clip; } }
 /* Older browsers without overflow: clip: hide the orbs on narrow screens rather than let them widen the page */
 @supports not (overflow: clip) {
   body { overflow-x: hidden; }
-  @media (max-width: 1320px) { .orb { display: none; } }
+  @media (max-width: 1600px) { .orb { display: none; } }
 }
 .orb {
   position: absolute; z-index: -1; pointer-events: none; border-radius: 50%;
@@ -99,10 +99,40 @@ body { background: transparent; }
 .motion .contact-card .portrait { clip-path: inset(var(--clip, 0%) 0 0 0 round 20px); }
 @media (max-width: 760px) { .motion .contact-card .portrait { clip-path: inset(var(--clip, 0%) 0 0 0); } }
 
+/* Colour wash behind the page: two soft gradients that travel across the screen as you scroll (parallax) */
+.aura { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.aura i {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, var(--a, rgba(197, 242, 61, .11)), transparent);
+}
+.aura i:first-child { left: -25vmax; top: -30vmax; }
+.aura i:last-child { right: -30vmax; top: 10vh; --a: rgba(61, 214, 242, .08); }
+:root[data-theme="light"] .aura i:first-child { --a: rgba(77, 124, 15, .09); }
+:root[data-theme="light"] .aura i:last-child { --a: rgba(14, 116, 144, .07); }
+
+/* Selected work on a wide screen: the section holds still while scrolling down slides the projects across */
+.work.pinned::after { content: ""; display: block; height: var(--pin-extra, 0px); }
+.work.pinned .work-pin { position: sticky; top: var(--pin-top, 80px); }
+.work.pinned .cards { scroll-snap-type: none; cursor: default; }
+.work.pinned .card { transition: border-color .4s, transform .5s var(--ease), box-shadow .5s var(--ease); }
+.work.pinned .card:not(.on) { transform: scale(.96); }
+.work.pinned .card.on { border-color: var(--acc-line); transform: translateY(-6px); box-shadow: 0 24px 60px -30px var(--acc-line); }
+.pin-count {
+  display: inline-flex; align-items: baseline; gap: 10px; margin-right: 8px; white-space: nowrap;
+  font: 500 13px/1 var(--mono); color: var(--dim);
+}
+.pin-count b { font-size: 28px; letter-spacing: -.03em; color: var(--acc); font-weight: 600; font-family: var(--sans); }
+.pin-count span { color: var(--ink); max-width: 26ch; overflow: hidden; text-overflow: ellipsis; }
+.pin-count .swap { animation: pinSwap .5s var(--ease) both; }
+@keyframes pinSwap { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.work:not(.pinned) .pin-count { display: none; }
+.work.pinned .car-ctrl { align-items: center; }
+
 /* Pointer light trail (desktop) is drawn on the same canvas; nothing to style. */
 
 @media (prefers-reduced-motion: reduce) {
   #fx { transition: none; }
+  .aura i { transform: none !important; }
   .typer .caret { animation: none; }
   .k-row { translate: none !important; }
 }

@@ -37,6 +37,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <!-- motion: particle field + scroll progress -->
+  <div class="aura" aria-hidden="true"><i></i><i></i></div><!-- motion -->
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="scroll-progress needs-js" aria-hidden="true"><i></i></div>
 
@@ -230,6 +231,7 @@
     <!-- WORK -->
     <section class="work band" id="work" aria-labelledby="work-title">
       <i class="orb" aria-hidden="true" data-speed="-0.25" style="--s:520px;left:-16%;top:0"></i>
+      <div class="work-pin">
       <div class="head head-row" data-speed="0.03">
         <div>
           <h2 id="work-title" tabindex="-1">Selected work</h2>
@@ -293,6 +295,7 @@
         </article>
       </div>
       <div class="car-bar needs-js" aria-hidden="true"><i id="car-fill"></i></div>
+      </div>
     </section>
 
     <!-- EXPERIENCE -->

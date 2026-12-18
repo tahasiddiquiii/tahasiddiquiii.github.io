@@ -19,6 +19,10 @@
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --r: 16px;
   --gut: max(5vw, 16px);
+  /* Widest the content gets. The header's items and every section's edges share this width, so they line up. */
+  --wrap: 1600px;
+  /* Side padding that lines content up with the header at any screen width */
+  --edge: max(var(--gut), calc((100% - var(--wrap)) / 2 + var(--gut)));
   --ease: cubic-bezier(.2, .7, .2, 1);
   --acc-hover: #d6ff57;
   --glow: rgba(197, 242, 61, .09);
@@ -95,7 +99,9 @@ html:not(.js) .needs-js { display: none !important; }
 .skip { position: fixed; z-index: 50; left: 12px; top: -80px; background: var(--acc); color: var(--acc-ink); padding: 12px 16px; border-radius: 10px; font-weight: 600; }
 .skip:focus { top: 12px; }
 
-.band { padding: clamp(56px, 8vw, 120px) var(--gut); max-width: 1320px; margin-inline: auto; }
+.band { padding: clamp(48px, 6vw, 96px) var(--gut); max-width: var(--wrap); margin-inline: auto; }
+/* The three explainer sections sit close together: they read as one story */
+.process, .triage, .work { padding-block: clamp(32px, 3.6vw, 56px); }
 .head { display: grid; gap: 14px; max-width: 760px; margin-bottom: clamp(28px, 4vw, 52px); }
 .head-row { display: flex; justify-content: space-between; align-items: end; gap: 24px; max-width: none; }
 .head-row > div:first-child { display: grid; gap: 14px; max-width: 760px; }
@@ -133,7 +139,7 @@ h3 { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.2; letter-spacing: -.02
 /* Header */
 .top {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px var(--gut); background: var(--head-bg); border-bottom: 1px solid var(--line);
+  padding: 10px var(--edge); background: var(--head-bg); border-bottom: 1px solid var(--line);
   backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; letter-spacing: -.02em; text-decoration: none; }
@@ -514,38 +520,43 @@ html:not(.js) .cards { scrollbar-width: thin; }
 /* Reveal: elements are visible by default; JS replays a short rise as each enters view. */
 .rv.in { animation: rise .7s var(--ease) both; }
 
-/* Mobile chat: on a phone the console reads as a messaging app, so visitors see at once that it is a chatbot */
+/* The chat reads as a messaging app on every screen, so visitors see at once that it is a chatbot */
+.console { border-color: var(--acc-line); box-shadow: 0 0 0 4px var(--acc-soft), var(--con-shadow); }
+.c-head { padding: 12px 16px; background: var(--acc-soft); }
+.c-head .dots { display: none; }
+.c-title { gap: 10px; font-size: 15px; }
+.c-title .avatar { position: relative; width: 36px; height: 36px; border-radius: 50%; font-size: 12px; }
+.c-title .avatar::after {
+  content: ""; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
+  background: #2fd36b; border: 2px solid var(--bg2);
+}
+.c-name { line-height: 1.2; }
+.c-sub { display: block; margin-top: 3px; font: 500 12px/1.2 var(--sans); color: var(--muted); letter-spacing: 0; }
+.log { gap: 12px; }
+.msg.user { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); border-radius: 18px 18px 4px 18px; }
+.msg.user a { color: inherit; }
+.msg.agent {
+  max-width: 94%; padding: 12px 14px; border-radius: 18px 18px 18px 4px;
+  background: var(--panel2); border: 1px solid var(--line);
+}
+.msg.agent:has(> .thinking:only-child) { padding: 4px 14px; }
+.c-foot { padding: 12px 16px 8px; background: var(--well); }
+.c-foot::before { content: "Pick a question or type your own"; font: 500 12px/1.2 var(--sans); color: var(--dim); }
+@media (hover: none) { .c-foot::before { content: "Tap a question or type your own"; } }
+.ask { align-items: center; padding: 4px; border: 1px solid var(--line2); border-radius: 999px; background: var(--bg2); gap: 4px; }
+.ask:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+.ask input { border: 0; background: none; padding: 0 12px; border-radius: 999px; }
+.ask input:focus-visible { outline: none; }
+.ask .ibtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; }
+.ask button[type="submit"] { order: 3; background: var(--acc); color: var(--acc-ink); }
+.ask button[type="submit"]:hover:not(:disabled) { color: var(--acc-ink); background: var(--acc-hover); }
+.ask #stop:disabled { display: none; }
 @media (max-width: 760px) {
-  .console { border-color: var(--acc-line); box-shadow: 0 0 0 4px var(--acc-soft), var(--con-shadow); }
-  .c-head { padding: 12px 14px; background: var(--acc-soft); }
-  .c-head .dots { display: none; }
-  .c-title { gap: 10px; font-size: 15px; }
-  .c-title .avatar { position: relative; width: 36px; height: 36px; border-radius: 50%; font-size: 12px; }
-  .c-title .avatar::after {
-    content: ""; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
-    background: #2fd36b; border: 2px solid var(--bg2);
-  }
-  .c-name { line-height: 1.2; }
-  .c-sub { display: block; margin-top: 3px; font: 500 12px/1.2 var(--sans); color: var(--muted); letter-spacing: 0; }
-  .log { gap: 12px; padding: 16px 14px; }
-  .msg.user { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); border-radius: 18px 18px 4px 18px; }
-  .msg.user a { color: inherit; }
-  .msg.agent {
-    max-width: 94%; padding: 12px 14px; border-radius: 18px 18px 18px 4px;
-    background: var(--panel2); border: 1px solid var(--line);
-  }
-  .msg.agent:has(> .thinking:only-child) { padding: 4px 14px; }
-  .c-foot { padding: 12px 14px 8px; background: var(--well); }
-  .c-foot::before { content: "Tap a question or type your own"; font: 500 12px/1.2 var(--sans); color: var(--dim); }
-  .ask { align-items: center; padding: 4px 4px 4px 4px; border: 1px solid var(--line2); border-radius: 999px; background: var(--bg2); gap: 4px; }
-  .ask:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
-  .ask input { border: 0; background: none; padding: 0 12px; border-radius: 999px; }
-  .ask input:focus-visible { outline: none; }
-  .ask .ibtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; }
-  .ask button[type="submit"] { order: 3; background: var(--acc); color: var(--acc-ink); }
-  .ask button[type="submit"]:hover:not(:disabled) { color: var(--acc-ink); background: var(--acc-hover); }
+  .c-head { padding: 12px 14px; }
+  .log { padding: 16px 14px; }
+  .c-foot { padding: 12px 14px 8px; }
+  .c-foot::before { content: "Tap a question or type your own"; }
   .ask #replay { display: none; }
-  .ask #stop:disabled { display: none; }
   .c-note { padding: 8px 14px 12px; }
 }
 

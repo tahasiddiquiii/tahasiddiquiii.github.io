@@ -272,12 +272,124 @@
   const skews = $$('.k-row .skew');
   const docTop = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
   let heroH = 1, docH = 1, portraitTop = 0, portraitH = 1;
+
+  /* ---------- Selected work: the section holds still and scrolling slides the projects across ----------
+     Wide screens with a mouse only, and only when the whole section fits on the screen. Phones and
+     touch screens keep the ordinary swipe carousel. */
+  const work = $('#work');
+  const pin = work && $('.work-pin', work);
+  const track = $('#cards');
+  const topBar = $('.top');
+  const pinQ = window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)');
+  const pinCards = track ? $$('.card', track) : [];
+  let pinOn = false, pinStart = 0, pinDist = 1, pinMax = 0, pinLeft = 0, pinIdx = -1;
+  let countB = null, countS = null;
+  if (pin && track && pinCards.length > 1 && !still()) {
+    const ctrl = $('.car-ctrl', work);
+    const c = document.createElement('p');
+    c.className = 'pin-count';
+    c.setAttribute('aria-hidden', 'true');
+    countB = document.createElement('b');
+    const of = document.createElement('em');
+    of.style.fontStyle = 'normal';
+    of.textContent = '/ ' + String(pinCards.length).padStart(2, '0');
+    countS = document.createElement('span');
+    c.append(countB, of, countS);
+    if (ctrl) ctrl.prepend(c);
+  }
+  const cardTitle = (card) => { const h = $('h3', card); return h ? h.textContent.replace('↗', '').trim() : ''; };
+  const setPinIdx = (i) => {
+    if (i === pinIdx) return;
+    pinIdx = i;
+    pinCards.forEach((card, k) => card.classList.toggle('on', k === i));
+    if (countB) {
+      countB.textContent = String(i + 1).padStart(2, '0');
+      countS.textContent = cardTitle(pinCards[i]);
+      [countB, countS].forEach((n) => { n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); });
+    }
+  };
+  const unpin = () => {
+    if (!pinOn) return;
+    pinOn = false;
+    work.classList.remove('pinned');
+    work.style.removeProperty('--pin-extra');
+    work.style.removeProperty('--pin-top');
+    pinCards.forEach((card) => card.classList.remove('on'));
+    pinIdx = -1;
+  };
+  const measurePin = () => {
+    if (!pin || !track || pinCards.length < 2) return;
+    const headH = topBar ? topBar.offsetHeight : 64;
+    const vh = window.innerHeight;
+    const max = track.scrollWidth - track.clientWidth;
+    const ph = pin.offsetHeight;
+    if (still() || !pinQ.matches || max < 40 || ph + headH + 24 > vh) { unpin(); return; }
+    const top = Math.max(headH + 12, Math.round(headH + (vh - headH - ph) / 2));
+    pinMax = max;
+    pinDist = Math.round(max * 1.2);
+    work.style.setProperty('--pin-extra', pinDist + 'px');
+    work.style.setProperty('--pin-top', top + 'px');
+    if (!pinOn) { pinOn = true; pinLeft = track.scrollLeft; work.classList.add('pinned'); }
+    // Where the section starts to hold still: its own place in the page, less the gap left for the header
+    pinStart = docTop(work) + parseFloat(getComputedStyle(work).paddingTop) - top;
+  };
+  const pinY = (i) => pinStart + (i / (pinCards.length - 1)) * pinDist;
+  const goCard = (i, smooth) => {
+    i = clamp(i, 0, pinCards.length - 1);
+    window.scrollTo({ top: Math.ceil(pinY(i)) + 1, behavior: smooth ? 'smooth' : 'instant' });
+  };
+  const pinFrame = (y) => {
+    if (!pinOn) return;
+    const p = clamp((y - pinStart) / pinDist, 0, 1);
+    const target = p * pinMax;
+    pinLeft += (target - pinLeft) * 0.2;
+    if (Math.abs(target - pinLeft) < 0.5) pinLeft = target;
+    if (Math.abs(track.scrollLeft - pinLeft) > 0.5) track.scrollLeft = pinLeft;
+    setPinIdx(Math.round(p * (pinCards.length - 1)));
+  };
+  if (track) {
+    // While pinned, the buttons, arrow keys, mouse drag and sideways trackpad swipes move the page instead,
+    // so the projects and the page never pull against each other.
+    document.addEventListener('click', (e) => {
+      const b = pinOn && e.target.closest && e.target.closest('#prev, #next');
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      goCard(pinIdx + (b.id === 'next' ? 1 : -1), true);
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (!pinOn || e.target !== track) return;
+      const k = { ArrowRight: pinIdx + 1, ArrowLeft: pinIdx - 1, Home: 0, End: pinCards.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault(); e.stopPropagation();
+      goCard(k, true);
+    }, true);
+    document.addEventListener('pointerdown', (e) => { if (pinOn && track.contains(e.target)) e.stopPropagation(); }, true);
+    track.addEventListener('wheel', (e) => {
+      if (!pinOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      window.scrollBy({ top: e.deltaX, behavior: 'instant' });
+    }, { passive: false });
+    // Tabbing to a link inside a project brings that project into view
+    track.addEventListener('focusin', (e) => {
+      if (!pinOn) return;
+      const card = e.target.closest('.card');
+      const i = pinCards.indexOf(card);
+      if (i >= 0 && i !== pinIdx) goCard(i, false);
+    });
+    pinQ.addEventListener('change', () => measurePin());
+  }
+
+  /* ---------- Colour wash: the background gradients travel as the page scrolls ---------- */
+  const aura = $$('.aura i');
+
   const measure = () => {
     par.forEach((p) => { p.top = docTop(p.el); p.h = p.el.offsetHeight; });
     bands.forEach((b) => { b.top = docTop(b.el); b.h = b.el.offsetHeight; b.w = b.el.scrollWidth; });
     heroH = hero ? hero.offsetHeight : 1;
     docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     if (portrait) { portraitTop = docTop(portrait); portraitH = portrait.offsetHeight; }
+    measurePin();
+    docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   };
   measure();
   window.addEventListener('load', measure);
@@ -292,11 +404,20 @@
     if (still()) return;
     // Layered parallax: each element drifts relative to the centre of the screen
     for (const p of par) {
+      // Nothing drifts inside the held-still work section
+      if (pinOn && pin.contains(p.el)) { if (p.el.style.translate) p.el.style.translate = ''; continue; }
       // Side-by-side hero columns only: stacked on a phone they would drift into each other
       if (p.wideOnly && !wideQ.matches) { if (p.el.style.translate) p.el.style.translate = ''; continue; }
       const mid = p.top + p.h / 2 - (y + vh / 2);
       if (Math.abs(mid) > vh * 1.6 + p.h) continue;
       p.el.style.translate = '0 ' + (mid * p.speed).toFixed(1) + 'px';
+    }
+    // Background gradients cross the screen from one corner to the other over the whole page
+    if (aura.length) {
+      const sp = clamp(y / docH, 0, 1);
+      const vw = window.innerWidth;
+      aura[0].style.transform = 'translate3d(' + (sp * vw * 0.7).toFixed(1) + 'px,' + (sp * vh * 0.6).toFixed(1) + 'px,0) scale(' + (1 + Math.sin(sp * Math.PI) * 0.25).toFixed(3) + ')';
+      if (aura[1]) aura[1].style.transform = 'translate3d(' + (-sp * vw * 0.65).toFixed(1) + 'px,' + (Math.sin(sp * Math.PI * 2) * vh * 0.25).toFixed(1) + 'px,0)';
     }
     // Hero letters peel apart as you scroll past the name
     const hp = clamp(y / (heroH * 0.75), 0, 1);
@@ -331,6 +452,7 @@
     vel = vel * 0.85 + dy * 0.15;
     energy = clamp(Math.abs(vel) / 30, 0, 1);
     if (y !== lastY) { applyScroll(y); lastY = y; }
+    pinFrame(y);
     const target = clamp(vel * 0.35, -10, 10);
     if (Math.abs(target - skew) > 0.05) {
       skew += (target - skew) * 0.2;
