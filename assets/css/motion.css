@@ -114,9 +114,9 @@ body { background: transparent; }
 .work.pinned::after { content: ""; display: block; height: var(--pin-extra, 0px); }
 .work.pinned .work-pin { position: sticky; top: var(--pin-top, 80px); }
 .work.pinned .cards { scroll-snap-type: none; cursor: default; }
-.work.pinned .card { transition: border-color .4s, transform .5s var(--ease), box-shadow .5s var(--ease); }
+.work.pinned .card { transition: border-color .4s, transform .5s var(--ease); }
 .work.pinned .card:not(.on) { transform: scale(.96); }
-.work.pinned .card.on { border-color: var(--acc-line); transform: translateY(-6px); box-shadow: 0 24px 60px -30px var(--acc-line); }
+.work.pinned .card.on { border-color: var(--acc-line); transform: translateY(-6px); }
 .pin-count {
   display: inline-flex; align-items: baseline; gap: 10px; margin-right: 8px; white-space: nowrap;
   font: 500 13px/1 var(--mono); color: var(--dim);

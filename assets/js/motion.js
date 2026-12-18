@@ -282,7 +282,7 @@
   const topBar = $('.top');
   const pinQ = window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)');
   const pinCards = track ? $$('.card', track) : [];
-  let pinOn = false, pinStart = 0, pinDist = 1, pinMax = 0, pinLeft = 0, pinIdx = -1;
+  let pinOn = false, pinStart = 0, pinDist = 1, pinRun = 1, pinHold = 0, pinMax = 0, pinLeft = 0, pinIdx = -1;
   let countB = null, countS = null;
   if (pin && track && pinCards.length > 1 && !still()) {
     const ctrl = $('.car-ctrl', work);
@@ -326,21 +326,24 @@
     if (still() || !pinQ.matches || max < 40 || ph + headH + 24 > vh) { unpin(); return; }
     const top = Math.max(headH + 12, Math.round(headH + (vh - headH - ph) / 2));
     pinMax = max;
-    pinDist = Math.round(max * 1.2);
+    // A short still moment when the section arrives and before it leaves, then about 1.2px of scroll per pixel of slide
+    pinHold = Math.round(vh * 0.15);
+    pinRun = Math.round(max * 1.2);
+    pinDist = pinRun + pinHold * 2;
     work.style.setProperty('--pin-extra', pinDist + 'px');
     work.style.setProperty('--pin-top', top + 'px');
     if (!pinOn) { pinOn = true; pinLeft = track.scrollLeft; work.classList.add('pinned'); }
     // Where the section starts to hold still: its own place in the page, less the gap left for the header
     pinStart = docTop(work) + parseFloat(getComputedStyle(work).paddingTop) - top;
   };
-  const pinY = (i) => pinStart + (i / (pinCards.length - 1)) * pinDist;
+  const pinY = (i) => pinStart + pinHold + (i / (pinCards.length - 1)) * pinRun;
   const goCard = (i, smooth) => {
     i = clamp(i, 0, pinCards.length - 1);
     window.scrollTo({ top: Math.ceil(pinY(i)) + 1, behavior: smooth ? 'smooth' : 'instant' });
   };
   const pinFrame = (y) => {
     if (!pinOn) return;
-    const p = clamp((y - pinStart) / pinDist, 0, 1);
+    const p = clamp((y - pinStart - pinHold) / pinRun, 0, 1);
     const target = p * pinMax;
     pinLeft += (target - pinLeft) * 0.2;
     if (Math.abs(target - pinLeft) < 0.5) pinLeft = target;
