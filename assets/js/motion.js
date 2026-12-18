@@ -479,7 +479,7 @@
     hxOn = true;
     const top = Math.max(headH + 12, Math.round(headH + (vh - headH - gh) / 2));
     hxHold = Math.round(vh * 0.12);
-    hxRun = Math.round(hxMax * 1.1);
+    hxRun = Math.round(hxMax * 1.4);
     exp.style.setProperty('--hx-extra', (hxRun + hxHold * 2) + 'px');
     exp.style.setProperty('--hx-top', top + 'px');
     hxStart = docTop(exp) + parseFloat(getComputedStyle(exp).paddingTop) - top;
@@ -578,7 +578,7 @@
       // Parallax: the date, title, role and points of each role slide at different speeds; the big year slides slowest
       const r = (n.li.offsetLeft + n.li.offsetWidth / 2 - hxShift - hxVW / 2) / hxVW;
       const kids = roleKids[i];
-      kids.forEach((k, j) => { const f = kids.length > 1 ? j / (kids.length - 1) : 0; k.style.translate = (-r * f * 70).toFixed(1) + 'px 0'; });
+      kids.forEach((k, j) => { const f = kids.length > 1 ? j / (kids.length - 1) - 0.5 : 0; k.style.translate = (-r * f * 44).toFixed(1) + 'px 0'; });
       const yr = n.li.lastElementChild;
       if (yr && yr.classList.contains('exp-year')) yr.style.translate = (r * 140).toFixed(1) + 'px 0';
     });
