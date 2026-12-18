@@ -339,15 +339,25 @@ const U = (state, pct = 80, extra = {}) => ({ state, percentLeft: pct, ...extra 
   ok(opened === 0, 'header: Ctrl+K and Cmd+K do nothing');
   p.$('#open-palette').click();
   ok(opened === 1, 'header: the search button still opens the search');
-  const seg = p.w.document.querySelector('.seg');
+  // One theme control: the header switch. No Dark/Light résumé switch, one résumé button in the hero area (header) and one in contact.
+  ok(!p.w.document.querySelector('.seg, [role="radiogroup"]'), 'one control: no Dark/Light résumé switch left on the page');
+  ok(!p.w.document.querySelector('#top .hero-copy a[download]'), 'one control: the hero has no second résumé button (the header has it)');
+  ok(p.w.document.querySelectorAll('#contact a[download]').length === 1, 'one control: contact keeps one résumé button');
   const other = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  seg.querySelector('[data-ver="' + other + '"]').click();
-  ok(root.getAttribute('data-theme') === other, 'résumé switch: picking ' + other + ' switches the site theme to ' + other);
-  ok([...p.w.document.querySelectorAll('.seg [data-ver="' + other + '"]')].every((b) => b.getAttribute('aria-checked') === 'true'), 'résumé switch: every Dark/Light switch shows ' + other);
-  ok(p.w.document.querySelector('a.nav-resume').getAttribute('href').endsWith(other === 'light' ? '_Light.pdf' : 'FDE.pdf'), 'résumé switch: the résumé download follows the pick');
   p.$('#theme-toggle').click();
-  const back = other === 'light' ? 'dark' : 'light';
-  ok(root.getAttribute('data-theme') === back && seg.querySelector('[data-ver="' + back + '"]').getAttribute('aria-checked') === 'true', 'theme switch: the résumé switch follows the site theme back to ' + back);
+  ok(root.getAttribute('data-theme') === other, 'theme switch: switches the site theme to ' + other);
+  const want = other === 'light' ? '_Light.pdf' : 'FDE.pdf';
+  ok([...p.w.document.querySelectorAll('a[download][href^="documents/"]')].every((a) => a.getAttribute('href').endsWith(want)), 'theme switch: every résumé download follows the theme (' + other + ')');
+  ok(p.$('#contact .dl-label').textContent === 'Download ' + other + ' résumé (PDF)', 'theme switch: the contact button names the ' + other + ' résumé');
+}
+
+{
+  // 13. Selected work carousel: on touch screens nothing changes the scroller's style while it is swiped.
+  const css = (await import('node:fs')).readFileSync(new URL('../../assets/css/site.css', import.meta.url), 'utf8');
+  const mask = css.indexOf('.cards { mask-image');
+  const touchGuard = css.lastIndexOf('@media (hover: hover) and (pointer: fine)', mask);
+  ok(mask > 0 && touchGuard > 0 && mask - touchGuard < 300, 'carousel: the right-edge fade (mask) applies only to mouse devices');
+  ok(/@media \(hover: none\) \{ \.card:hover, \.card:focus-within \{ transform: none; \} \}/.test(css), 'carousel: tapped cards do not lift on touch screens');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

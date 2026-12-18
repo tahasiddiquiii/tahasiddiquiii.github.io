@@ -48,7 +48,7 @@ const add = (cite, title, body) => {
 };
 
 // Hero, without the demo console (its text is the scripted agent, not the profile).
-add('resume', 'About Taha', text(drop(byId(html, 'top'), 'console')).replace(/ Dark Light Download.*$/, ''));
+add('resume', 'About Taha', text(drop(byId(html, 'top'), 'console')).replace(/ (?:Dark Light Download|See selected work).*$/, ''));
 add('exp', 'Numbers', text(byId(html, 'proof')));
 add('pipeline', 'Every layer of an agent', text(drop(byId(html, 'pipeline'), 'spans')).replace(/ trace · ask\(\).*$/, ''));
 add('process', 'How Taha works an issue', text(byId(html, 'process')));

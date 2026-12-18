@@ -115,18 +115,6 @@ h3 { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.2; letter-spacing: -.02
 .btn-acc { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
 .btn-acc:hover { background: var(--acc-hover); color: var(--acc-ink); border-color: var(--acc-hover); }
 .btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
-/* Résumé version switch, sits right before each download button */
-.dlgroup { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line2); border-radius: 999px; background: var(--panel); }
-.seg button {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 0; border-radius: 999px;
-  background: none; color: var(--muted); font: 500 14px/1 var(--sans); cursor: pointer; transition: background .2s, color .2s;
-}
-.seg button:hover { color: var(--ink); }
-.seg button[aria-checked="true"] { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
-.sw { width: 13px; height: 13px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line2); }
-.sw.dark { background: linear-gradient(135deg, #0b0c0e 58%, #c5f23d 58%); }
-.sw.light { background: linear-gradient(135deg, #ffffff 58%, #3f6b0a 58%); }
 .ibtn {
   display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px;
   border: 1px solid var(--line2); background: var(--panel); cursor: pointer; transition: background .2s, border-color .2s, opacity .2s;
@@ -386,11 +374,15 @@ html:not(.js) .log, .static .log { height: auto; }
 .car-ctrl { display: flex; gap: 8px; }
 .cards {
   display: grid; grid-auto-flow: column; grid-auto-columns: clamp(280px, 34vw, 420px); gap: 16px;
-  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 4px 2px 18px; scrollbar-width: none; cursor: grab;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; touch-action: pan-x pan-y; padding: 4px 2px 18px; scrollbar-width: none; cursor: grab;
 }
 .cards::-webkit-scrollbar { display: none; }
-.cards { mask-image: linear-gradient(90deg, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); }
-.cards.end, html:not(.js) .cards { mask-image: none; -webkit-mask-image: none; }
+/* Right-edge fade only where there's a mouse. On iPhone, changing a mask on a scroller while it moves
+   makes WebKit drop the swipe and snap back to the end, so touch screens get no mask at all. */
+@media (hover: hover) and (pointer: fine) {
+  .cards { mask-image: linear-gradient(90deg, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .cards.end, html:not(.js) .cards { mask-image: none; -webkit-mask-image: none; }
+}
 .cards.drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 html:not(.js) .cards { scrollbar-width: thin; }
 .card {
@@ -415,6 +407,8 @@ html:not(.js) .cards { scrollbar-width: thin; }
 .car-bar { height: 2px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
 .car-bar i { display: block; height: 100%; width: 100%; background: var(--acc); transform-origin: left; transform: scaleX(var(--p, .2)); transition: transform .15s linear; }
 @media (max-width: 600px) { .cards { grid-auto-columns: 86%; } }
+/* Touch screens: no lift on a tapped card, so nothing inside the carousel moves while it's being swiped */
+@media (hover: none) { .card:hover, .card:focus-within { transform: none; } }
 
 /* EXPERIENCE timeline */
 .timeline { position: relative; isolation: isolate; display: grid; gap: clamp(32px, 4vw, 52px); padding-left: 36px; max-width: 900px; }
@@ -455,20 +449,32 @@ html:not(.js) .cards { scrollbar-width: thin; }
 .edu p:last-child { color: var(--muted); }
 @media (max-width: 700px) { .edu { grid-template-columns: minmax(0, 1fr); } }
 
-/* CONTACT */
+/* CONTACT: text on the left, the photo as a tall panel on the right (a full-width banner on phones) */
 .contact-card {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(180px, 22vw, 280px); gap: clamp(24px, 4vw, 56px); align-items: center;
-  border: 1px solid var(--line2); border-radius: 28px; padding: clamp(28px, 5vw, 64px);
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 26vw, 340px); gap: clamp(24px, 4vw, 56px); align-items: center;
+  border: 1px solid var(--line2); border-radius: 28px; padding: clamp(28px, 4.5vw, 56px);
   background: radial-gradient(800px 400px at 0% 0%, var(--contact-glow), transparent 60%), var(--bg2);
 }
-.contact h2 { font-size: clamp(34px, 5.4vw, 68px); max-width: 16ch; }
-.say { display: grid; gap: 18px; }
+.contact h2 { font-size: clamp(34px, 5vw, 64px); max-width: 16ch; }
+.say { display: grid; gap: 18px; align-content: center; }
 .say > p:nth-child(2) { color: var(--muted); }
 .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: clamp(19px, 2.2vw, 26px); font-weight: 500; letter-spacing: -.02em; }
 .mail a { overflow-wrap: anywhere; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-.portrait { border-radius: 20px; aspect-ratio: 1 / 1; object-fit: cover; filter: grayscale(.15) contrast(1.05); border: 1px solid var(--line2); }
-@media (max-width: 760px) { .contact-card { grid-template-columns: minmax(0, 1fr); } .portrait { max-width: 200px; order: -1; } }
+.portrait {
+  width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 20px;
+  filter: grayscale(.15) contrast(1.05); border: 1px solid var(--line2);
+}
+@media (max-width: 760px) {
+  .contact-card { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+  .portrait { order: -1; aspect-ratio: 16 / 11; border: 0; border-bottom: 1px solid var(--line2); border-radius: 0; object-position: 50% 28%; }
+  .say { padding: 24px 22px 26px; gap: 14px; }
+  .contact h2 { font-size: clamp(30px, 8.4vw, 40px); }
+  .mail { font-size: 18px; justify-content: space-between; gap: 10px; }
+  .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .cta-row .btn { width: 100%; justify-content: center; }
+  .cta-row .btn-acc { grid-column: 1 / -1; }
+}
 
 /* FOOTER */
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding-block: 32px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }

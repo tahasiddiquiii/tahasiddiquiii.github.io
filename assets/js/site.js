@@ -10,9 +10,8 @@
   const still = () => motionQ.matches;
   const RESUME_DARK = 'documents/Taha_Siddiqui_Resume_FDE.pdf';
   const RESUME_LIGHT = 'documents/Taha_Siddiqui_Resume_FDE_Light.pdf';
-  // Which résumé downloads: the visitor's pick on a Dark/Light switch, otherwise the current site theme
-  let resumeChoice = null;
-  const resumeVer = () => resumeChoice || (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  // Which résumé downloads: the one that matches the site theme (the theme switch in the header picks it)
+  const resumeVer = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   const resume = (v = resumeVer()) => (v === 'light' ? RESUME_LIGHT : RESUME_DARK);
   const syncResume = () => {
     const v = resumeVer();
@@ -20,11 +19,6 @@
     $$('.dl-label').forEach((n) => { n.textContent = 'Download ' + v + ' résumé (PDF)'; });
     $$('a.dl').forEach((n) => { n.textContent = 'Download ' + v + ' résumé (PDF) ↓'; });
     $$('.nav-resume').forEach((n) => n.setAttribute('aria-label', 'Download résumé, ' + v + ' version (PDF)'));
-    $$('.seg button').forEach((b) => {
-      const on = b.dataset.ver === v;
-      b.setAttribute('aria-checked', String(on));
-      b.tabIndex = on ? 0 : -1;
-    });
   };
   const mailLink = $('.mail a[href^="mailto:"]');
   const EMAIL = mailLink ? mailLink.textContent.trim() : '';
@@ -42,8 +36,6 @@
     root.setAttribute('data-theme', t);
     if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#f6f7f4' : '#0b0c0e');
     if (themeBtn) themeBtn.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-    // Switching the site theme resets every résumé switch to match it
-    resumeChoice = null;
     syncResume();
     if (save) { try { localStorage.setItem('theme', t); } catch (e) { /* private mode */ } }
   };
@@ -56,23 +48,6 @@
     if (!saved) applyTheme(e.matches ? 'light' : 'dark', false);
   });
 
-  // Dark/Light résumé switches: radio groups with arrow-key support
-  $$('.seg').forEach((seg) => {
-    // The Dark/Light switch looks like a theme switch, so it switches the site theme too (and the
-    // theme switch resets every résumé switch to match), keeping the two in step.
-    const pick = (v, focus) => {
-      if (v !== currentTheme()) applyTheme(v, true);
-      resumeChoice = v;
-      syncResume();
-      if (focus) { const b = seg.querySelector('[data-ver="' + v + '"]'); if (b) b.focus(); }
-    };
-    seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => pick(b.dataset.ver, false)));
-    seg.addEventListener('keydown', (e) => {
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-      e.preventDefault();
-      pick(resumeVer() === 'dark' ? 'light' : 'dark', true);
-    });
-  });
   syncResume();
 
   const year = $('#year');
