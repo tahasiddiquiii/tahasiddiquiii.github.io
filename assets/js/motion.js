@@ -394,7 +394,8 @@
   let hxOn = false, hxStart = 0, hxHold = 0, hxRun = 1, hxMax = 0, hxShift = 0, hxH = 0, hxW = 0, hxVW = 0, hxIdx = -1;
   let view = null, wave = null, wBase = null, wGlow = null, wDraw = null, wHead = null, wHalo = null;
   const nodes = [], wTrail = [], trailDots = [];
-  const ptr = { on: false, x: 0, y: 0 };
+  const ptr = { on: false, x: 0, y: 0, li: null, nx: 0, ny: 0 };
+  const tilt = [];
   let ends = [];
   if (expGrid && tl && roles.length > 1 && !still()) {
     view = document.createElement('div');
@@ -431,14 +432,19 @@
       if (!hxOn) return;
       const r = view.getBoundingClientRect();
       ptr.on = true; ptr.x = e.clientX - r.left + hxShift; ptr.y = e.clientY - r.top;
+      // The role under the mouse tips toward it
+      const li = e.target.closest && e.target.closest('#timeline > li');
+      ptr.li = li || null;
+      if (li) { const b = li.getBoundingClientRect(); ptr.nx = ((e.clientX - b.left) / b.width) * 2 - 1; ptr.ny = ((e.clientY - b.top) / b.height) * 2 - 1; }
     });
-    view.addEventListener('pointerleave', () => { ptr.on = false; });
+    view.addEventListener('pointerleave', () => { ptr.on = false; ptr.li = null; });
     view.addEventListener('wheel', (e) => {
       if (!hxOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       window.scrollBy({ top: e.deltaX, behavior: 'instant' });
     }, { passive: false });
   }
+  roles.forEach(() => tilt.push({ x: 0, y: 0 }));
   const roleKids = roles.map((li) => [...li.children].filter((k) => !k.classList.contains('exp-year')));
   const unHx = () => {
     if (!hxOn) return;
@@ -449,6 +455,7 @@
     if (wave) wave.style.transform = '';
     roles.forEach((li, i) => {
       li.classList.remove('on');
+      li.style.rotate = '';
       roleKids[i].forEach((k) => { k.style.translate = ''; });
       const yr = $('.exp-year', li); if (yr) yr.style.translate = '';
     });
@@ -534,13 +541,22 @@
     // The wave leans toward the mouse near the pointer and settles back when it leaves
     let bend = false;
     nodes.forEach((n) => {
-      const want = ptr.on ? clamp((ptr.y - n.y) * 0.45 * Math.exp(-(((n.x - ptr.x) / 200) ** 2)), -70, 70) : 0;
+      const want = ptr.on ? clamp((ptr.y - n.y) * 0.4 * Math.exp(-(((n.x - ptr.x) / 220) ** 2)), -56, 56) : 0;
       n.oy += (want - n.oy) * 0.12;
       if (Math.abs(want - n.oy) > 0.2) bend = true;
     });
     const sp = hxMax ? hxShift / hxMax : 0;
     const headX = clamp(hxShift + hxVW * (0.16 + 0.68 * sp), ends[0].x, ends[1].x);
-    const busy = moving || bend || ptr.on || wTrail.length && (Math.abs(wTrail[0].x - headX) > 0.5);
+    let tilting = false;
+    roles.forEach((li, i) => {
+      const t = tilt[i];
+      const hx = ptr.li === li ? ptr.nx : 0, hy = ptr.li === li ? ptr.ny : 0;
+      t.x += (hx - t.x) * 0.12; t.y += (hy - t.y) * 0.12;
+      if (Math.abs(hx - t.x) > 0.005 || Math.abs(hy - t.y) > 0.005) tilting = true;
+      const deg = Math.hypot(t.x, t.y) * 5;
+      li.style.rotate = deg < 0.05 ? '' : (-t.y).toFixed(3) + ' ' + t.x.toFixed(3) + ' 0 ' + deg.toFixed(2) + 'deg';
+    });
+    const busy = moving || bend || tilting || ptr.on || wTrail.length && (Math.abs(wTrail[0].x - headX) > 0.5);
     if (!busy && hxIdle > 30) return;
     hxIdle = busy ? 0 : hxIdle + 1;
     const pts = wavePts();

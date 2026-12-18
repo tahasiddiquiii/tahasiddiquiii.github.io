@@ -145,13 +145,13 @@ body { background: transparent; }
 .experience.hx .exp-view { position: relative; margin-inline: calc(50% - 50vw); height: var(--hx-h, auto); overflow: hidden; }
 .experience.hx .timeline {
   display: flex; align-items: flex-start; gap: clamp(90px, 9vw, 160px); max-width: none; width: max-content; height: 100%;
-  padding: 0 var(--hx-pr, 64px) 0 var(--hx-pl, 64px); will-change: transform; position: relative; z-index: 1;
+  padding: 0 var(--hx-pr, 64px) 0 var(--hx-pl, 64px); will-change: transform; position: relative; z-index: 1; perspective: 1400px;
 }
 .experience.hx .timeline::before, .experience.hx .timeline::after, .experience.hx .timeline > li::before { display: none; }
 .experience.hx .timeline > li {
   width: min(460px, 34vw); margin-top: 64px; padding: 22px 24px 24px; isolation: isolate; overflow: hidden;
   border: 1px solid var(--line); border-radius: var(--r);
-  background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg) 74%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   transition: border-color .5s, box-shadow .5s;
 }
 .experience.hx .timeline > li:nth-child(even) { align-self: flex-end; margin-top: 0; margin-bottom: 64px; }
