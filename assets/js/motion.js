@@ -382,6 +382,210 @@
     pinQ.addEventListener('change', () => measurePin());
   }
 
+  /* ---------- Experience: the section holds still and scrolling down carries the roles sideways.
+     A wave line draws itself through each role, bends toward the mouse and leaves a fading wTrail.
+     Wide screens with a mouse only, and only when it fits the screen; otherwise the roles stay a list. ---------- */
+  const exp = $('#experience');
+  const expGrid = exp && $('.exp-grid', exp);
+  const tl = $('#timeline');
+  const roles = tl ? $$(':scope > li', tl) : [];
+  let lastY = -1;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let hxOn = false, hxStart = 0, hxHold = 0, hxRun = 1, hxMax = 0, hxShift = 0, hxH = 0, hxW = 0, hxVW = 0, hxIdx = -1;
+  let view = null, wave = null, wBase = null, wGlow = null, wDraw = null, wHead = null, wHalo = null;
+  const nodes = [], wTrail = [], trailDots = [];
+  const ptr = { on: false, x: 0, y: 0 };
+  let ends = [];
+  if (expGrid && tl && roles.length > 1 && !still()) {
+    view = document.createElement('div');
+    view.className = 'exp-view';
+    tl.before(view);
+    view.append(tl);
+    wave = document.createElementNS(SVGNS, 'svg');
+    wave.setAttribute('class', 'exp-wave');
+    wave.setAttribute('aria-hidden', 'true');
+    const mk = (tag, cls, parent) => { const n = document.createElementNS(SVGNS, tag); if (cls) n.setAttribute('class', cls); (parent || wave).append(n); return n; };
+    wBase = mk('path', 'w-base');
+    wGlow = mk('path', 'w-glow');
+    wDraw = mk('path', 'w-draw');
+    roles.forEach((li) => {
+      const stem = mk('line', 'w-stem');
+      const dot = mk('circle', 'w-node');
+      dot.setAttribute('r', '7');
+      nodes.push({ li, stem, dot, x: 0, y: 0, cardY: 0, oy: 0 });
+      const m = ($('.when', li) || li).textContent.match(/(19|20)\d\d/);
+      const yr = document.createElement('span');
+      yr.className = 'exp-year';
+      yr.setAttribute('aria-hidden', 'true');
+      yr.textContent = m ? m[0] : '';
+      li.append(yr);
+    });
+    const tg = mk('g', 'w-wTrail');
+    for (let k = 0; k < 18; k++) { const c = mk('circle', '', tg); trailDots.push(c); }
+    wHalo = mk('circle', 'w-halo');
+    wHalo.setAttribute('r', '16');
+    wHead = mk('circle', 'w-head');
+    wHead.setAttribute('r', '6');
+    view.prepend(wave);
+    view.addEventListener('pointermove', (e) => {
+      if (!hxOn) return;
+      const r = view.getBoundingClientRect();
+      ptr.on = true; ptr.x = e.clientX - r.left + hxShift; ptr.y = e.clientY - r.top;
+    });
+    view.addEventListener('pointerleave', () => { ptr.on = false; });
+    view.addEventListener('wheel', (e) => {
+      if (!hxOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      window.scrollBy({ top: e.deltaX, behavior: 'instant' });
+    }, { passive: false });
+  }
+  const roleKids = roles.map((li) => [...li.children].filter((k) => !k.classList.contains('exp-year')));
+  const unHx = () => {
+    if (!hxOn) return;
+    hxOn = false;
+    exp.classList.remove('hx');
+    ['--hx-extra', '--hx-top', '--hx-h', '--hx-pl', '--hx-pr'].forEach((v) => exp.style.removeProperty(v));
+    tl.style.transform = '';
+    if (wave) wave.style.transform = '';
+    roles.forEach((li, i) => {
+      li.classList.remove('on');
+      roleKids[i].forEach((k) => { k.style.translate = ''; });
+      const yr = $('.exp-year', li); if (yr) yr.style.translate = '';
+    });
+    hxIdx = -1;
+    lastY = -1;
+  };
+  const measureHx = () => {
+    if (!view) return;
+    const headH = topBar ? topBar.offsetHeight : 64;
+    const vh = window.innerHeight;
+    if (still() || !pinQ.matches) { unHx(); return; }
+    const was = hxOn;
+    exp.classList.add('hx');
+    const vr = view.getBoundingClientRect();
+    const head = $('.head', exp);
+    const pl = Math.max(24, Math.round((head ? head.getBoundingClientRect().left : 24) - vr.left));
+    exp.style.setProperty('--hx-pl', pl + 'px');
+    exp.style.setProperty('--hx-pr', pl + 'px');
+    exp.style.setProperty('--hx-h', 'auto');
+    const cardH = Math.max(...roles.map((li) => li.offsetHeight));
+    hxH = cardH + 2 * 64 + 8;
+    exp.style.setProperty('--hx-h', hxH + 'px');
+    const gh = expGrid.offsetHeight;
+    hxVW = view.clientWidth;
+    hxW = tl.scrollWidth;
+    hxMax = Math.max(0, hxW - hxVW);
+    if (gh + headH + 24 > vh || hxMax < 40) { hxOn = true; unHx(); if (!was) exp.classList.remove('hx'); return; }
+    hxOn = true;
+    const top = Math.max(headH + 12, Math.round(headH + (vh - headH - gh) / 2));
+    hxHold = Math.round(vh * 0.12);
+    hxRun = Math.round(hxMax * 1.1);
+    exp.style.setProperty('--hx-extra', (hxRun + hxHold * 2) + 'px');
+    exp.style.setProperty('--hx-top', top + 'px');
+    hxStart = docTop(exp) + parseFloat(getComputedStyle(exp).paddingTop) - top;
+    wave.setAttribute('width', hxW);
+    wave.setAttribute('height', hxH);
+    wave.setAttribute('viewBox', '0 0 ' + hxW + ' ' + hxH);
+    nodes.forEach((n, i) => {
+      const up = i % 2 === 0;
+      n.x = n.li.offsetLeft + 40;
+      n.y = up ? 26 : hxH - 26;
+      n.cardY = up ? 64 : hxH - 64;
+    });
+    const mid = hxH / 2;
+    ends = [{ x: Math.max(0, nodes[0].x - pl - 40), y: mid }, { x: hxW - 10, y: mid }];
+    if (!was) hxShift = clamp(window.scrollY - hxStart - hxHold, 0, hxRun) / hxRun * hxMax;
+    lastY = -1;
+  };
+  // One cubic segment per pair of points; the curve leaves and enters each point level, so it reads as a wave
+  const wavePts = () => [ends[0], ...nodes.map((n) => ({ x: n.x, y: n.y + n.oy })), ends[1]];
+  const segBez = (a, b) => { const dx = (b.x - a.x) * 0.5; return [a, { x: a.x + dx, y: a.y }, { x: b.x - dx, y: b.y }, b]; };
+  const lerpP = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const bezAt = (c, t) => { const a = lerpP(c[0], c[1], t), b = lerpP(c[1], c[2], t), d = lerpP(c[2], c[3], t), e = lerpP(a, b, t), f = lerpP(b, d, t); return { p: lerpP(e, f, t), first: [c[0], a, e, lerpP(e, f, t)] }; };
+  const pathTo = (pts, X) => {
+    let d = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    let head = pts[0];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const c = segBez(pts[i], pts[i + 1]);
+      if (X >= c[3].x) {
+        d += 'C' + c[1].x.toFixed(1) + ' ' + c[1].y.toFixed(1) + ' ' + c[2].x.toFixed(1) + ' ' + c[2].y.toFixed(1) + ' ' + c[3].x.toFixed(1) + ' ' + c[3].y.toFixed(1);
+        head = c[3];
+        continue;
+      }
+      if (X <= c[0].x) break;
+      // x grows steadily along each segment, so halving finds the point where the drawn line ends
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (bezAt(c, m).p.x < X) lo = m; else hi = m; }
+      const cut = bezAt(c, lo).first;
+      d += 'C' + cut[1].x.toFixed(1) + ' ' + cut[1].y.toFixed(1) + ' ' + cut[2].x.toFixed(1) + ' ' + cut[2].y.toFixed(1) + ' ' + cut[3].x.toFixed(1) + ' ' + cut[3].y.toFixed(1);
+      head = cut[3];
+      break;
+    }
+    return { d, head };
+  };
+  let hxIdle = 0;
+  const hxFrame = (y) => {
+    if (!hxOn) return;
+    const p = clamp((y - hxStart - hxHold) / hxRun, 0, 1);
+    const target = p * hxMax;
+    const moving = Math.abs(target - hxShift) > 0.3;
+    hxShift += (target - hxShift) * 0.16;
+    if (!moving) hxShift = target;
+    // The wave leans toward the mouse near the pointer and settles back when it leaves
+    let bend = false;
+    nodes.forEach((n) => {
+      const want = ptr.on ? clamp((ptr.y - n.y) * 0.45 * Math.exp(-(((n.x - ptr.x) / 200) ** 2)), -70, 70) : 0;
+      n.oy += (want - n.oy) * 0.12;
+      if (Math.abs(want - n.oy) > 0.2) bend = true;
+    });
+    const sp = hxMax ? hxShift / hxMax : 0;
+    const headX = clamp(hxShift + hxVW * (0.16 + 0.68 * sp), ends[0].x, ends[1].x);
+    const busy = moving || bend || ptr.on || wTrail.length && (Math.abs(wTrail[0].x - headX) > 0.5);
+    if (!busy && hxIdle > 30) return;
+    hxIdle = busy ? 0 : hxIdle + 1;
+    const pts = wavePts();
+    const full = pathTo(pts, Infinity).d;
+    const drawn = pathTo(pts, headX);
+    wBase.setAttribute('d', full);
+    wDraw.setAttribute('d', drawn.d);
+    wGlow.setAttribute('d', drawn.d);
+    const tf = 'translate3d(' + (-hxShift).toFixed(1) + 'px,0,0)';
+    tl.style.transform = tf;
+    wave.style.transform = tf;
+    wHead.setAttribute('cx', drawn.head.x.toFixed(1)); wHead.setAttribute('cy', drawn.head.y.toFixed(1));
+    wHalo.setAttribute('cx', drawn.head.x.toFixed(1)); wHalo.setAttribute('cy', drawn.head.y.toFixed(1));
+    // Trail: the last places the head has been, fading out behind it
+    wTrail.unshift({ x: drawn.head.x, y: drawn.head.y });
+    if (wTrail.length > trailDots.length) wTrail.length = trailDots.length;
+    trailDots.forEach((c, k) => {
+      const t = wTrail[k];
+      if (!t) { c.setAttribute('r', '0'); return; }
+      const far = Math.hypot(t.x - drawn.head.x, t.y - drawn.head.y);
+      c.setAttribute('cx', t.x.toFixed(1)); c.setAttribute('cy', t.y.toFixed(1));
+      c.setAttribute('r', Math.max(0, 5 - k * 0.26).toFixed(2));
+      c.setAttribute('opacity', far < 1 ? '0' : (0.5 * (1 - k / trailDots.length)).toFixed(3));
+    });
+    let idx = 0;
+    nodes.forEach((n, i) => {
+      const ny = n.y + n.oy;
+      n.stem.setAttribute('x1', n.x); n.stem.setAttribute('x2', n.x);
+      n.stem.setAttribute('y1', ny.toFixed(1)); n.stem.setAttribute('y2', n.cardY);
+      n.dot.setAttribute('cx', n.x); n.dot.setAttribute('cy', ny.toFixed(1));
+      const on = n.x <= headX;
+      n.dot.classList.toggle('on', on);
+      n.stem.classList.toggle('on', on);
+      if (on) idx = i;
+      // Parallax: the date, title, role and points of each role slide at different speeds; the big year slides slowest
+      const r = (n.li.offsetLeft + n.li.offsetWidth / 2 - hxShift - hxVW / 2) / hxVW;
+      const kids = roleKids[i];
+      kids.forEach((k, j) => { const f = kids.length > 1 ? j / (kids.length - 1) : 0; k.style.translate = (-r * f * 70).toFixed(1) + 'px 0'; });
+      const yr = n.li.lastElementChild;
+      if (yr && yr.classList.contains('exp-year')) yr.style.translate = (r * 140).toFixed(1) + 'px 0';
+    });
+    if (idx !== hxIdx) { hxIdx = idx; roles.forEach((li, i) => li.classList.toggle('on', i === idx)); }
+  };
+  pinQ.addEventListener('change', () => measure());
+
   /* ---------- Colour wash: the background gradients travel as the page scrolls ---------- */
   const aura = $$('.aura i');
 
@@ -390,13 +594,14 @@
   const depth = $$('#stages > li, #timeline > li').map((el) => ({ el, kids: [...el.children], slide: !!el.closest('#stages'), top: 0, h: 0, set: false }));
 
   const measure = () => {
+    measurePin();
+    measureHx();
     par.forEach((p) => { p.top = docTop(p.el); p.h = p.el.offsetHeight; });
     bands.forEach((b) => { b.top = docTop(b.el); b.h = b.el.offsetHeight; b.w = b.el.scrollWidth; });
     heroH = hero ? hero.offsetHeight : 1;
     docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     if (portrait) { portraitTop = docTop(portrait); portraitH = portrait.offsetHeight; }
     depth.forEach((d) => { d.top = docTop(d.el); d.h = d.el.offsetHeight; });
-    measurePin();
     docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   };
   measure();
@@ -405,7 +610,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   if ('ResizeObserver' in window) { let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(measure, 120); }).observe(document.body); }
 
-  let lastY = -1, vel = 0, skew = 0;
+  let vel = 0, skew = 0;
   const applyScroll = (y) => {
     const vh = window.innerHeight;
     if (bar) bar.style.transform = 'scaleX(' + clamp(y / docH, 0, 1).toFixed(4) + ')';
@@ -429,6 +634,7 @@
     }
     // Layers and roles come together as they reach the middle of the screen
     for (const d of depth) {
+      if (hxOn && !d.slide) continue;
       if (!wideQ.matches) {
         if (d.set) { d.kids.forEach((k) => { k.style.translate = ''; }); d.el.style.translate = ''; d.set = false; }
         continue;
@@ -478,6 +684,7 @@
     energy = clamp(Math.abs(vel) / 30, 0, 1);
     if (y !== lastY) { applyScroll(y); lastY = y; }
     pinFrame(y);
+    hxFrame(y);
     const target = clamp(vel * 0.35, -10, 10);
     if (Math.abs(target - skew) > 0.05) {
       skew += (target - skew) * 0.2;
