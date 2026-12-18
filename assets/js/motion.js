@@ -385,12 +385,17 @@
   /* ---------- Colour wash: the background gradients travel as the page scrolls ---------- */
   const aura = $$('.aura i');
 
+  /* ---------- Depth: the parts of each layer and each role spread apart away from the middle of the screen
+     and come together as it reaches the middle. Layers also glide in from the side. Wide screens only. ---------- */
+  const depth = $$('#stages > li, #timeline > li').map((el) => ({ el, kids: [...el.children], slide: !!el.closest('#stages'), top: 0, h: 0, set: false }));
+
   const measure = () => {
     par.forEach((p) => { p.top = docTop(p.el); p.h = p.el.offsetHeight; });
     bands.forEach((b) => { b.top = docTop(b.el); b.h = b.el.offsetHeight; b.w = b.el.scrollWidth; });
     heroH = hero ? hero.offsetHeight : 1;
     docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     if (portrait) { portraitTop = docTop(portrait); portraitH = portrait.offsetHeight; }
+    depth.forEach((d) => { d.top = docTop(d.el); d.h = d.el.offsetHeight; });
     measurePin();
     docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   };
@@ -421,6 +426,23 @@
       const vw = window.innerWidth;
       aura[0].style.transform = 'translate3d(' + (sp * vw * 0.7).toFixed(1) + 'px,' + (sp * vh * 0.6).toFixed(1) + 'px,0) scale(' + (1 + Math.sin(sp * Math.PI) * 0.25).toFixed(3) + ')';
       if (aura[1]) aura[1].style.transform = 'translate3d(' + (-sp * vw * 0.65).toFixed(1) + 'px,' + (Math.sin(sp * Math.PI * 2) * vh * 0.25).toFixed(1) + 'px,0)';
+    }
+    // Layers and roles come together as they reach the middle of the screen
+    for (const d of depth) {
+      if (!wideQ.matches) {
+        if (d.set) { d.kids.forEach((k) => { k.style.translate = ''; }); d.el.style.translate = ''; d.set = false; }
+        continue;
+      }
+      const mid = d.top + d.h / 2 - (y + vh / 2);
+      if (Math.abs(mid) > vh * 1.3 + d.h) continue;
+      const r = clamp(mid / vh, -1, 1);
+      const n = d.kids.length;
+      d.kids.forEach((k, i) => {
+        const f = n > 1 ? i / (n - 1) - 0.5 : 0;
+        k.style.translate = '0 ' + (r * f * 56).toFixed(1) + 'px';
+      });
+      if (d.slide) d.el.style.translate = (r * r * 48).toFixed(1) + 'px 0';
+      d.set = true;
     }
     // Hero letters peel apart as you scroll past the name
     const hp = clamp(y / (heroH * 0.75), 0, 1);

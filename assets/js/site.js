@@ -980,6 +980,22 @@
     motionQ.addEventListener('change', clearStage);
   }
 
+  /* ---------- Pipeline: keep the heading on screen with the trace only when both fit ---------- */
+  const pipeGrid = $('.pipe-grid');
+  const pipeStick = $('.pipe-stick');
+  if (pipeGrid && pipeStick) {
+    const fitStick = () => {
+      pipeGrid.classList.remove('tall');
+      const h = pipeStick.offsetHeight;
+      if (wide.matches && h && h + 128 > window.innerHeight) pipeGrid.classList.add('tall');
+    };
+    fitStick();
+    let fitT;
+    window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitStick, 120); }, { passive: true });
+    window.addEventListener('load', fitStick);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStick);
+  }
+
   /* ---------- Triage scanline + section reveals ---------- */
   if ('IntersectionObserver' in window) {
     const panels = $('#panels');

@@ -50,7 +50,7 @@ const add = (cite, title, body) => {
 // Hero, without the demo console (its text is the scripted agent, not the profile).
 add('resume', 'About Taha', text(drop(byId(html, 'top'), 'console')).replace(/ (?:Dark Light Download|See selected work).*$/, ''));
 add('exp', 'Numbers', text(byId(html, 'proof')));
-add('pipeline', 'Every layer of an agent', text(drop(byId(html, 'pipeline'), 'spans')).replace(/ trace · ask\(\).*$/, ''));
+add('pipeline', 'Every layer of an agent', text(drop(byId(html, 'pipeline'), 'trace')));
 add('process', 'How Taha works an issue', text(byId(html, 'process')));
 add('triage', 'When the AI answers wrong', text(byId(html, 'triage')));
 for (const [id, cite] of [['work-health', 'health'], ['work-stockwiz', 'stockwiz'], ['work-enterprise', 'enterprise'], ['work-agentic', 'agentic'], ['work-calls', 'calls']]) {

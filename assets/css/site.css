@@ -300,8 +300,15 @@ html:not(.js) .log, .static .log { height: auto; }
   .stats li:last-child { grid-column: 1 / -1; }
 }
 
-/* PIPELINE: left text steps, right sticky trace */
+/* PIPELINE: the heading and the trace stay on screen at the left while the eight layers scroll past at the right */
 .pipe-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
+.pipe-stick { position: sticky; top: 104px; display: grid; gap: 28px; }
+.pipe-stick .head { margin-bottom: 0; }
+.pipe-stick .trace { position: static; }
+/* Screen too short to hold the heading and the trace together: the heading scrolls, the trace still stays */
+.pipe-grid.tall .pipe-stick { display: contents; }
+.pipe-grid.tall .pipe-stick .head { margin-bottom: 28px; }
+.pipe-grid.tall .pipe-stick .trace { position: sticky; }
 .stages { display: grid; }
 .stages li { min-height: 52vh; padding: 28px 0; display: grid; align-content: center; gap: 10px; border-top: 1px solid var(--line); }
 .stages p { color: var(--muted); max-width: 52ch; transition: color .4s; }
@@ -334,7 +341,8 @@ html:not(.js) .log, .static .log { height: auto; }
 .trace figcaption { font-size: 13px; color: var(--dim); line-height: 1.5; }
 @media (max-width: 900px) {
   .pipe-grid { grid-template-columns: minmax(0, 1fr); }
-  .trace { position: static; order: -1; }
+  .pipe-stick, .pipe-grid.tall .pipe-stick .trace { position: static; }
+  .trace { position: static; }
   .stages li { min-height: 0; }
   .spans li i { background: var(--acc); border-color: var(--acc); }
 }
@@ -418,6 +426,12 @@ html:not(.js) .cards { scrollbar-width: thin; }
 /* Touch screens: no lift on a tapped card, so nothing inside the carousel moves while it's being swiped */
 @media (hover: none) { .card:hover, .card:focus-within { transform: none; } }
 
+/* EXPERIENCE: on wide screens the heading stays at the left while the roles scroll past */
+@media (min-width: 1025px) {
+  .exp-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .exp-side { align-self: stretch; }
+  .exp-side .head { position: sticky; top: 104px; margin-bottom: 0; }
+}
 /* EXPERIENCE timeline */
 .timeline { position: relative; isolation: isolate; display: grid; gap: clamp(32px, 4vw, 52px); padding-left: 36px; max-width: 900px; }
 .timeline::before, .timeline::after { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; z-index: -1; }
@@ -588,7 +602,7 @@ html:not(.js) .cards { scrollbar-width: thin; }
   .mq-track ul + ul { display: none; }
   .mq-track ul { flex-wrap: wrap; gap: 8px 28px; }
   .marquee { mask-image: none; -webkit-mask-image: none; }
-  .trace { position: static; }
+  .trace, .pipe-stick, .pipe-grid.tall .pipe-stick .trace { position: static; }
   .stages li { min-height: 0; }
   .card:hover, .card:focus-within { transform: none; }
 }

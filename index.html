@@ -148,11 +148,29 @@
     <!-- PIPELINE -->
     <section class="pipeline band" id="pipeline" aria-labelledby="pipe-title">
       <i class="orb teal" aria-hidden="true" data-speed="-0.3" style="--s:620px;right:-18%;top:10%"></i>
-      <div class="head" data-speed="0.03">
-        <h2 id="pipe-title" tabindex="-1">Every layer of an agent, built and run</h2>
-        <p>An AI answer passes through eight places. I’ve built each of them, in production systems and in my open-source agents, so I know where to look when one goes wrong.</p>
-      </div>
       <div class="pipe-grid">
+        <div class="pipe-side">
+          <div class="pipe-stick">
+            <div class="head">
+              <h2 id="pipe-title" tabindex="-1">Every layer of an agent, built and run</h2>
+              <p>An AI answer passes through eight places. I’ve built each of them, in production systems and in my open-source agents, so I know where to look when one goes wrong.</p>
+            </div>
+            <figure class="trace glow" id="trace" aria-labelledby="trace-cap">
+              <div class="trace-head"><code>trace · ask()</code><span class="trace-state" id="trace-state">8 spans</span></div>
+              <ol class="spans" id="spans" aria-hidden="true">
+                <li><i></i><b>User</b><code>query</code></li>
+                <li><i></i><b>UI</b><code>react · flutter</code></li>
+                <li><i></i><b>API</b><code>fastapi /query</code></li>
+                <li><i></i><b>Retriever</b><code>bm25 + semantic</code></li>
+                <li><i></i><b>LLM</b><code>multi-llm context</code></li>
+                <li><i></i><b>Tools</b><code>agents · langgraph</code></li>
+                <li><i></i><b>Response</b><code>guardrails · ragas</code></li>
+                <li><i></i><b>Logs / Monitoring</b><code>datadog · langsmith</code></li>
+              </ol>
+              <figcaption id="trace-cap">User → UI → API → Retriever → LLM → Tools → Response → Logs / Monitoring</figcaption>
+            </figure>
+          </div>
+        </div>
         <ol class="stages" id="stages">
           <li data-i="0"><span class="tag">01 · User</span><h3>Someone asks, or reports a problem</h3><p>Support starts here. At Dear-Doc, I worked through UI defects reported by people using a live women’s healthcare app.</p></li>
           <li data-i="1"><span class="tag">02 · UI</span><h3>React, Next.js and Flutter front ends</h3><p>I shipped 5 production Flutter apps end to end from UI/UX designs, and integrated AI backends into user-facing Flutter apps at StockWiz.</p></li>
@@ -163,20 +181,6 @@
           <li data-i="6"><span class="tag">07 · Response</span><h3>Guardrails and evaluation before it ships</h3><p>agentic-chat checks input and output with NeMo Guardrails and is measured by a RAGAS evaluation suite with 6 metrics.</p></li>
           <li data-i="7"><span class="tag">08 · Logs</span><h3>Monitoring after release</h3><p>At StockWiz, services are monitored in Datadog. agentic-chat is traced with Pydantic Logfire and LangSmith.</p></li>
         </ol>
-        <figure class="trace glow" aria-labelledby="trace-cap">
-          <div class="trace-head"><code>trace · ask()</code><span class="trace-state" id="trace-state">8 spans</span></div>
-          <ol class="spans" id="spans" aria-hidden="true">
-            <li><i></i><b>User</b><code>query</code></li>
-            <li><i></i><b>UI</b><code>react · flutter</code></li>
-            <li><i></i><b>API</b><code>fastapi /query</code></li>
-            <li><i></i><b>Retriever</b><code>bm25 + semantic</code></li>
-            <li><i></i><b>LLM</b><code>multi-llm context</code></li>
-            <li><i></i><b>Tools</b><code>agents · langgraph</code></li>
-            <li><i></i><b>Response</b><code>guardrails · ragas</code></li>
-            <li><i></i><b>Logs / Monitoring</b><code>datadog · langsmith</code></li>
-          </ol>
-          <figcaption id="trace-cap">User → UI → API → Retriever → LLM → Tools → Response → Logs / Monitoring</figcaption>
-        </figure>
       </div>
     </section>
 
@@ -300,52 +304,56 @@
 
     <!-- EXPERIENCE -->
     <section class="experience band" id="experience" aria-labelledby="exp-title">
-      <div class="head" data-speed="0.03">
-        <h2 id="exp-title" tabindex="-1">Experience</h2>
-        <p>Four roles since November 2022.</p>
+      <div class="exp-grid">
+        <div class="exp-side">
+          <div class="head">
+            <h2 id="exp-title" tabindex="-1">Experience</h2>
+            <p>Four roles since November 2022.</p>
+          </div>
+        </div>
+        <ol class="timeline" id="timeline">
+          <li id="stockwiz">
+            <p class="when">Feb 2025 – Present · Jodhpur</p>
+            <h3>StockWiz Technologies LLP</h3>
+            <p class="role">Software Engineer (AI/ML Specialist)</p>
+            <ul>
+              <li>Led the design of a RAG-based AI strategy advisor (Python, FastAPI, LangChain, LLMs) that recommends trading strategies from user profiles, historical performance and live market conditions.</li>
+              <li>Architected a fan-out order execution engine processing 5,000+ orders per second for live and paper trading, on asynchronous Python services and REST APIs.</li>
+              <li>Built real-time market data pipelines with WebSockets and ELT, DragonflyDB caching, TimescaleDB for backtesting and Datadog for monitoring.</li>
+            </ul>
+          </li>
+          <li id="rpa">
+            <p class="when">Aug 2023 – Jan 2025 · Bhopal</p>
+            <h3>RPA Technologies</h3>
+            <p class="role">Software Engineer</p>
+            <ul>
+              <li>Built an enterprise AI agent platform (multi-RAG, multi-LLM, multimodal) with Python, FastAPI and LangChain, including ingestion pipelines for web, PDF and document sources.</li>
+              <li>Delivered a multi-agent healthcare assistant for clinical summarization, diagnosis assistance and recovery recommendations over 10+ GB of medical data.</li>
+              <li>Built motion-analysis systems with WebRTC, WebSockets, OpenCV and MediaPipe that improved evaluation accuracy by 85%, and shipped 5 production Flutter apps end to end.</li>
+            </ul>
+          </li>
+          <li id="dear-doc">
+            <p class="when">Apr 2023 – Jul 2023 · Contract</p>
+            <h3>Duly Care (Dear-Doc)</h3>
+            <p class="role">Software Engineer</p>
+            <ul>
+              <li>Maintained and enhanced the Dear-Doc women’s healthcare app, resolving UI defects and shipping new features.</li>
+              <li>Migrated and stabilized code originally built in FlutterFlow into maintainable Flutter/Dart code.</li>
+              <li>Wrote unit tests and led debugging efforts to improve app reliability ahead of releases.</li>
+            </ul>
+          </li>
+          <li id="mitt-arv">
+            <p class="when">Nov 2022 – Mar 2023</p>
+            <h3>Mitt Arv</h3>
+            <p class="role">Software Engineer Intern</p>
+            <ul>
+              <li>Built and debugged the Mitt Arv Flutter application, translating UI/UX wireframes into clean, maintainable Dart code.</li>
+              <li>Integrated REST APIs for core app functionality, managed in Jira within Agile sprints.</li>
+              <li>Owned complex front-end functionality end to end, from implementation through QA.</li>
+            </ul>
+          </li>
+        </ol>
       </div>
-      <ol class="timeline" id="timeline">
-        <li id="stockwiz">
-          <p class="when">Feb 2025 – Present · Jodhpur</p>
-          <h3>StockWiz Technologies LLP</h3>
-          <p class="role">Software Engineer (AI/ML Specialist)</p>
-          <ul>
-            <li>Led the design of a RAG-based AI strategy advisor (Python, FastAPI, LangChain, LLMs) that recommends trading strategies from user profiles, historical performance and live market conditions.</li>
-            <li>Architected a fan-out order execution engine processing 5,000+ orders per second for live and paper trading, on asynchronous Python services and REST APIs.</li>
-            <li>Built real-time market data pipelines with WebSockets and ELT, DragonflyDB caching, TimescaleDB for backtesting and Datadog for monitoring.</li>
-          </ul>
-        </li>
-        <li id="rpa">
-          <p class="when">Aug 2023 – Jan 2025 · Bhopal</p>
-          <h3>RPA Technologies</h3>
-          <p class="role">Software Engineer</p>
-          <ul>
-            <li>Built an enterprise AI agent platform (multi-RAG, multi-LLM, multimodal) with Python, FastAPI and LangChain, including ingestion pipelines for web, PDF and document sources.</li>
-            <li>Delivered a multi-agent healthcare assistant for clinical summarization, diagnosis assistance and recovery recommendations over 10+ GB of medical data.</li>
-            <li>Built motion-analysis systems with WebRTC, WebSockets, OpenCV and MediaPipe that improved evaluation accuracy by 85%, and shipped 5 production Flutter apps end to end.</li>
-          </ul>
-        </li>
-        <li id="dear-doc">
-          <p class="when">Apr 2023 – Jul 2023 · Contract</p>
-          <h3>Duly Care (Dear-Doc)</h3>
-          <p class="role">Software Engineer</p>
-          <ul>
-            <li>Maintained and enhanced the Dear-Doc women’s healthcare app, resolving UI defects and shipping new features.</li>
-            <li>Migrated and stabilized code originally built in FlutterFlow into maintainable Flutter/Dart code.</li>
-            <li>Wrote unit tests and led debugging efforts to improve app reliability ahead of releases.</li>
-          </ul>
-        </li>
-        <li id="mitt-arv">
-          <p class="when">Nov 2022 – Mar 2023</p>
-          <h3>Mitt Arv</h3>
-          <p class="role">Software Engineer Intern</p>
-          <ul>
-            <li>Built and debugged the Mitt Arv Flutter application, translating UI/UX wireframes into clean, maintainable Dart code.</li>
-            <li>Integrated REST APIs for core app functionality, managed in Jira within Agile sprints.</li>
-            <li>Owned complex front-end functionality end to end, from implementation through QA.</li>
-          </ul>
-        </li>
-      </ol>
     </section>
 
     <!-- STACK -->
