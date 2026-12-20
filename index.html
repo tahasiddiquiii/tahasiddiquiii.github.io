@@ -44,12 +44,13 @@
   <header class="top">
     <a class="brand" href="#top" aria-label="Taha Siddiqui, back to top"><span class="mark" aria-hidden="true"><svg class="logo" viewBox="8 13 50 40" aria-hidden="true" focusable="false"><path d="M11 18H30M20.5 18V46M51 20L37.5 26.5L51 37.5L38 44"/><circle cx="51" cy="20" r="5"/><circle class="logo-hole" cx="51" cy="20" r="2"/><circle cx="38" cy="44" r="5"/></svg></span><span>Taha Siddiqui</span></a>
     <nav aria-label="Main">
-      <ul class="links">
+      <ul class="links" id="site-links">
         <li><a href="#pipeline">Pipeline</a></li>
         <li><a href="#work">Work</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
+      <button type="button" class="ibtn menu-btn needs-js" id="menu-toggle" aria-expanded="false" aria-controls="site-links" aria-label="Open menu"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <button type="button" class="kbtn needs-js" id="open-palette" aria-haspopup="dialog">
         <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13.5 13.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="klabel">Search</span>
@@ -58,7 +59,7 @@
         <svg class="moon" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <svg class="sun" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
-      <a class="btn btn-acc btn-sm nav-resume" href="documents/Taha_Siddiqui_Resume_FDE.pdf" download>Résumé <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-acc btn-sm nav-resume" href="documents/Taha_Siddiqui_Resume_FDE_Light.pdf" download>Résumé <span aria-hidden="true">↓</span></a>
     </nav>
   </header>
 
@@ -68,12 +69,15 @@
       <i class="orb" aria-hidden="true" data-speed="-0.35" style="--s:560px;left:-14%;top:-18%"></i>
       <i class="orb teal" aria-hidden="true" data-speed="-0.2" style="--s:480px;right:-10%;bottom:-20%"></i>
       <div class="hero-copy" data-speed="-0.08" data-wide-only>
-        <p class="eyebrow"><span class="live" aria-hidden="true"></span>Forward Deployed Engineer · AI/ML Engineer · India</p>
+        <p class="status"><span class="live" aria-hidden="true"></span>Open to AI Engineer and FDE roles</p>
+        <p class="eyebrow">Forward Deployed Engineer · AI/ML Engineer · India</p>
         <h1 id="name">Taha Siddiqui</h1>
         <p class="typer needs-js"><span class="sr">I build RAG pipelines, ship multi-agent systems and debug LLM apps in production.</span><span class="prompt" aria-hidden="true">&gt;</span><span class="tw" aria-hidden="true" data-phrases="building RAG pipelines|shipping multi-agent systems|debugging LLMs in production|tracing bugs from UI to logs|forward deployed, end to end"></span><span class="caret" aria-hidden="true"></span></p>
         <p class="lede">I keep AI products working for the people who use them.</p>
-        <p class="pitch">I’m a software engineer with 4+ years in Python, FastAPI, React and AWS. When something breaks, I trace it from the UI through the API and database to the logs, make a focused fix, test it and see it through release. I’ve built the LLM, RAG and agent features I now support, including healthcare assistants, so I know where to look when an answer comes back wrong.</p>
+        <p class="pitch pitch-long">I’m a software engineer with 4+ years in Python, FastAPI, React and AWS. When something breaks, I trace it from the UI through the API and database to the logs, make a focused fix, test it and see it through release. I’ve built the LLM, RAG and agent features I now support, including healthcare assistants, so I know where to look when an answer comes back wrong.</p>
+        <p class="pitch pitch-short">4+ years in Python, FastAPI, React and AWS. I trace problems from the UI to the logs, fix them and see them through release.</p>
         <div class="actions">
+          <a class="btn btn-acc mag" href="mailto:siddiquitaha72@gmail.com">Email me <span aria-hidden="true">↗</span></a>
           <a class="btn mag" href="#work">See selected work <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -89,9 +93,9 @@
         <ol class="log" id="log" aria-label="Conversation with the demo agent" tabindex="0">
           <li class="msg user"><p>Who is Taha and what does he do?</p></li>
           <li class="msg agent">
-            <div class="tool done"><code>▸ retrieve(resume, query="role, stack")</code><span class="meta">3 chunks · 112ms</span></div>
+            <div class="tool done"><code>▸ source: résumé · role, stack</code><span class="meta">prewritten</span></div>
             <p class="ans">Taha is a Forward Deployed Engineer with 4+ years in Python, FastAPI, React and AWS. He builds and supports LLM, RAG and multi-agent apps in production, including in healthcare.</p>
-            <p class="cites"><a href="#stockwiz">StockWiz</a><a href="#rpa">RPA Technologies</a><a href="documents/Taha_Siddiqui_Resume_FDE.pdf" download>Résumé PDF</a></p>
+            <p class="cites"><a href="#stockwiz">StockWiz</a><a href="#rpa">RPA Technologies</a><a href="documents/Taha_Siddiqui_Resume_FDE_Light.pdf" download>Résumé PDF</a></p>
           </li>
         </ol>
 
@@ -137,6 +141,22 @@
         <li><strong data-count="5">5</strong><span>production apps shipped end to end</span></li>
         <li><strong data-count="85" data-suffix="%">85%</strong><span>gain in evaluation accuracy from motion analysis</span></li>
       </ul>
+    </section>
+
+    <!-- MATCH MY JOB -->
+    <section class="match band needs-js" id="match" aria-labelledby="match-title">
+      <div class="match-card glow">
+        <div class="match-copy">
+          <h2 id="match-title">Hiring? See how I fit your role.</h2>
+          <p>Paste a job description. It’s checked against the skills on this page in your browser, and nothing is sent anywhere.</p>
+        </div>
+        <div class="match-form">
+          <label class="sr" for="jd">Job description</label>
+          <textarea id="jd" rows="5" maxlength="12000" placeholder="Paste the job description here…"></textarea>
+          <p class="jd-row"><button type="button" class="btn btn-acc" id="jd-go">Check the fit</button></p>
+          <div class="jd-out" id="jd-out" aria-live="polite"></div>
+        </div>
+      </div>
     </section>
 
     <!-- motion: kinetic type band -->
@@ -235,70 +255,76 @@
     <!-- WORK -->
     <section class="work band" id="work" aria-labelledby="work-title">
       <i class="orb" aria-hidden="true" data-speed="-0.25" style="--s:520px;left:-16%;top:0"></i>
-      <div class="work-pin">
-      <div class="head head-row" data-speed="0.03">
-        <div>
-          <h2 id="work-title" tabindex="-1">Selected work</h2>
-          <p>Production systems and open-source agents. Drag, swipe or use the arrow keys.</p>
-        </div>
-        <div class="car-ctrl needs-js">
-          <button type="button" class="ibtn" id="prev" aria-label="Previous project" aria-controls="cards"><span aria-hidden="true">←</span></button>
-          <button type="button" class="ibtn" id="next" aria-label="Next project" aria-controls="cards"><span aria-hidden="true">→</span></button>
-        </div>
+      <div class="head" data-speed="0.03">
+        <h2 id="work-title" tabindex="-1">Selected work</h2>
+        <p>Production systems and open-source agents: the goal, what I built and what came of it.</p>
       </div>
-      <div class="cards" id="cards" role="region" aria-label="Selected work, scrolls sideways" tabindex="0">
-        <article class="card glow" id="work-health">
+      <div class="cases" id="cases">
+        <article class="case glow" id="work-health">
           <p class="where">RPA Technologies · Dear-Doc</p>
           <h3>Healthcare AI</h3>
           <p class="big">10+ GB <span>medical data</span></p>
-          <p>A multi-agent healthcare assistant for clinical summarization, diagnosis assistance and recovery recommendations.</p>
-          <details><summary>More</summary>
-            <p>Low-latency motion analysis with WebRTC, WebSockets, OpenCV and MediaPipe for sports analytics and physiotherapy improved evaluation accuracy by 85%. On the Dear-Doc women’s healthcare app I resolved UI defects, migrated FlutterFlow code to Flutter and wrote unit tests ahead of releases.</p>
-          </details>
+          <span class="flow" aria-hidden="true"><b>Medical data</b><b>Agents</b><b>Clinical summary</b></span>
+          <dl class="cs">
+            <div><dt>Goal</dt><dd>Clinical summarization, diagnosis assistance and recovery recommendations over 10+ GB of medical data.</dd></div>
+            <div><dt>Built</dt><dd>A multi-agent healthcare assistant, plus low-latency motion analysis with WebRTC, WebSockets, OpenCV and MediaPipe for sports analytics and physiotherapy.</dd></div>
+            <div><dt>Result</dt><dd>Motion analysis improved evaluation accuracy by 85%. On the Dear-Doc women’s healthcare app I resolved UI defects, migrated FlutterFlow code to Flutter and wrote unit tests ahead of releases.</dd></div>
+          </dl>
           <ul class="tags"><li>Multi-agent</li><li>OpenCV</li><li>MediaPipe</li><li>WebRTC</li><li>Flutter</li><li>Unit tests</li></ul>
+          <p class="case-foot"><button type="button" class="btn btn-sm ask-about needs-js" data-q="Tell me about Taha’s healthcare AI work">Ask the agent about this</button></p>
         </article>
-        <article class="card glow" id="work-stockwiz">
+        <article class="case glow" id="work-stockwiz">
           <p class="where">StockWiz Technologies</p>
           <h3>Trading AI in production</h3>
           <p class="big">5,000+ <span>orders / sec</span></p>
-          <p>A RAG-based AI strategy advisor that recommends trading strategies from user profiles, historical performance and live market conditions.</p>
-          <details><summary>More</summary>
-            <p>A fan-out order execution engine for live and paper trading on async Python services. Real-time market data over WebSockets, DragonflyDB caching, TimescaleDB for backtesting and Datadog for monitoring. Strategies are validated by backtesting and forward testing before release.</p>
-          </details>
+          <span class="flow" aria-hidden="true"><b>Live market data</b><b>RAG advisor</b><b>Order engine</b></span>
+          <dl class="cs">
+            <div><dt>Goal</dt><dd>Recommend trading strategies from user profiles, historical performance and live market conditions, and run orders for live and paper trading.</dd></div>
+            <div><dt>Built</dt><dd>A RAG-based AI strategy advisor and a fan-out order execution engine on async Python services. Real-time market data over WebSockets, DragonflyDB caching, TimescaleDB for backtesting and Datadog for monitoring.</dd></div>
+            <div><dt>Result</dt><dd>5,000+ orders per second. Strategies are validated by backtesting and forward testing before release.</dd></div>
+          </dl>
           <ul class="tags"><li>Python</li><li>FastAPI</li><li>LangChain</li><li>WebSockets</li><li>TimescaleDB</li><li>Datadog</li></ul>
+          <p class="case-foot"><button type="button" class="btn btn-sm ask-about needs-js" data-q="Tell me about Taha’s trading AI work at StockWiz">Ask the agent about this</button></p>
         </article>
-        <article class="card glow" id="work-enterprise">
+        <article class="case glow" id="work-enterprise">
           <p class="where">RPA Technologies</p>
           <h3>Enterprise multi-RAG agent platform</h3>
           <p class="big">Multi-RAG <span>multi-LLM · multimodal</span></p>
-          <p>An enterprise AI agent platform with ingestion pipelines for web, PDF and document sources: extraction, chunking and embedding generation.</p>
-          <details><summary>More</summary>
-            <p>Built with Python, FastAPI and LangChain as part of a 15+ member team. A modular chatbot framework switches context across multiple LLMs, with voice interaction and 3D avatar interfaces, reusable across client deployments.</p>
-          </details>
+          <span class="flow" aria-hidden="true"><b>Web · PDF · docs</b><b>Chunks + embeddings</b><b>Multi-LLM agent</b></span>
+          <dl class="cs">
+            <div><dt>Goal</dt><dd>One enterprise AI agent platform that could be reused across client deployments.</dd></div>
+            <div><dt>Built</dt><dd>Ingestion pipelines for web, PDF and document sources (extraction, chunking and embedding generation) with Python, FastAPI and LangChain, and a modular chatbot framework that switches context across multiple LLMs, with voice and 3D avatar interfaces.</dd></div>
+            <div><dt>Result</dt><dd>A multi-RAG, multi-LLM, multimodal platform, built as part of a 15+ member team and reusable across client deployments.</dd></div>
+          </dl>
           <ul class="tags"><li>Python</li><li>FastAPI</li><li>LangChain</li><li>Embeddings</li><li>Voice</li></ul>
+          <p class="case-foot"><button type="button" class="btn btn-sm ask-about needs-js" data-q="Tell me about Taha’s enterprise multi-RAG platform">Ask the agent about this</button></p>
         </article>
-        <article class="card glow" id="work-agentic">
+        <article class="case glow" id="work-agentic">
           <p class="where">Open source</p>
           <h3><a href="https://github.com/tahasiddiquiii/agentic-chat">agentic-chat <span aria-hidden="true">↗</span></a></h3>
           <p class="big">6 <span>RAGAS metrics</span></p>
-          <p>An enterprise agentic RAG system in LangGraph: planner → retriever → reranker → responder, with conversation memory, behind a FastAPI <code>/query</code> and a Streamlit UI.</p>
-          <details><summary>More</summary>
-            <p>NeMo Guardrails for input and output safety, a Portkey LLM gateway with fallback, Qdrant vector search, a FlashRank local reranker, Gemini embeddings, local parsing of PDF, HTML, DOCX and PPTX, Pydantic Logfire and LangSmith tracing, and a Dockerfile.</p>
-          </details>
+          <span class="flow" aria-hidden="true"><b>Planner</b><b>Retriever</b><b>Reranker</b><b>Responder</b></span>
+          <dl class="cs">
+            <div><dt>Goal</dt><dd>An enterprise-style agentic RAG system that is safe to run and can be measured.</dd></div>
+            <div><dt>Built</dt><dd>A LangGraph planner → retriever → reranker → responder with conversation memory, behind a FastAPI <code>/query</code> and a Streamlit UI. NeMo Guardrails, a Portkey LLM gateway with fallback, Qdrant, a FlashRank reranker, Gemini embeddings and local parsing of PDF, HTML, DOCX and PPTX.</dd></div>
+            <div><dt>Result</dt><dd>Measured by a RAGAS suite with 6 metrics, traced with Pydantic Logfire and LangSmith, and packaged with a Dockerfile.</dd></div>
+          </dl>
           <ul class="tags"><li>LangGraph</li><li>FastAPI</li><li>Qdrant</li><li>NeMo Guardrails</li><li>RAGAS</li><li>Docker</li></ul>
+          <p class="case-foot"><button type="button" class="btn btn-sm ask-about needs-js" data-q="Tell me about agentic-chat">Ask the agent about this</button><a class="btn btn-sm" href="https://github.com/tahasiddiquiii/agentic-chat">View code <span aria-hidden="true">↗</span></a></p>
         </article>
-        <article class="card glow" id="work-calls">
+        <article class="case glow" id="work-calls">
           <p class="where">Open source</p>
           <h3><a href="https://github.com/tahasiddiquiii/Call-Analytics">Call-Analytics <span aria-hidden="true">↗</span></a></h3>
           <p class="big">30 <span>unit tests · under 1 s</span></p>
-          <p>A Python CLI that turns phone-call transcripts into structured JSON records with a small local LLM: Qwen2.5-3B via Ollama, CPU only, no hosted model.</p>
-          <details><summary>More</summary>
-            <p>Tests run against a fake model. An evaluation script scores output against hand labels. Exit codes a scheduler can act on (0 ok, 1 when more than 20% failed, 2 for a setup problem) and a run log in <code>reports/run_log.jsonl</code>.</p>
-          </details>
+          <span class="flow" aria-hidden="true"><b>Call transcript</b><b>Qwen2.5-3B on CPU</b><b>JSON record</b></span>
+          <dl class="cs">
+            <div><dt>Goal</dt><dd>Turn phone-call transcripts into structured JSON records with a small local LLM, with no hosted model.</dd></div>
+            <div><dt>Built</dt><dd>A Python CLI on Qwen2.5-3B via Ollama, CPU only. An evaluation script scores output against hand labels; exit codes a scheduler can act on (0 ok, 1 when more than 20% failed, 2 for a setup problem) and a run log in <code>reports/run_log.jsonl</code>.</dd></div>
+            <div><dt>Result</dt><dd>30 unit tests that run in under 1 s against a fake model.</dd></div>
+          </dl>
           <ul class="tags"><li>Python</li><li>Ollama</li><li>Qwen2.5-3B</li><li>Evaluation</li></ul>
+          <p class="case-foot"><button type="button" class="btn btn-sm ask-about needs-js" data-q="Tell me about Call-Analytics">Ask the agent about this</button><a class="btn btn-sm" href="https://github.com/tahasiddiquiii/Call-Analytics">View code <span aria-hidden="true">↗</span></a></p>
         </article>
-      </div>
-      <div class="car-bar needs-js" aria-hidden="true"><i id="car-fill"></i></div>
       </div>
     </section>
 
@@ -361,12 +387,22 @@
       <div class="head" data-speed="0.03">
         <h2 id="stack-title" tabindex="-1">Stack</h2>
       </div>
-      <div class="marquee" aria-hidden="true">
-        <div class="mq-track">
-          <ul><li>Python</li><li>FastAPI</li><li>LangChain</li><li>LangGraph</li><li>CrewAI</li><li>React.js</li><li>Next.js</li><li>TypeScript</li><li>Flutter</li><li>PostgreSQL</li><li>Redis</li><li>DragonflyDB</li><li>TimescaleDB</li><li>Pinecone</li><li>ChromaDB</li><li>Milvus</li><li>PyTorch</li><li>OpenCV</li><li>MediaPipe</li><li>AWS</li><li>Docker</li><li>Datadog</li><li>WebSockets</li><li>WebRTC</li></ul>
-          <ul><li>Python</li><li>FastAPI</li><li>LangChain</li><li>LangGraph</li><li>CrewAI</li><li>React.js</li><li>Next.js</li><li>TypeScript</li><li>Flutter</li><li>PostgreSQL</li><li>Redis</li><li>DragonflyDB</li><li>TimescaleDB</li><li>Pinecone</li><li>ChromaDB</li><li>Milvus</li><li>PyTorch</li><li>OpenCV</li><li>MediaPipe</li><li>AWS</li><li>Docker</li><li>Datadog</li><li>WebSockets</li><li>WebRTC</li></ul>
-        </div>
-      </div>
+      <ul class="core">
+        <li><b>Python · FastAPI</b><span>StockWiz order engine, RPA agent platform, agentic-chat API</span></li>
+        <li><b>LangChain · LangGraph</b><span>StockWiz strategy advisor, multi-RAG platform, agentic-chat</span></li>
+        <li><b>RAG · hybrid retrieval</b><span>Ingestion, chunking, embeddings, BM25 + semantic search</span></li>
+        <li><b>Multi-agent systems</b><span>Clinical assistant over 10+ GB of medical data</span></li>
+        <li><b>Guardrails · RAGAS</b><span>agentic-chat: NeMo Guardrails, 6 evaluation metrics</span></li>
+        <li><b>Local LLMs · Ollama</b><span>Call-Analytics on Qwen2.5-3B, CPU only</span></li>
+        <li><b>WebSockets · WebRTC</b><span>Live market data at StockWiz, motion analysis</span></li>
+        <li><b>TimescaleDB · DragonflyDB</b><span>Backtesting and caching at StockWiz</span></li>
+        <li><b>OpenCV · MediaPipe</b><span>Motion analysis: 85% gain in evaluation accuracy</span></li>
+        <li><b>Flutter</b><span>5 production apps, Dear-Doc, Mitt Arv</span></li>
+        <li><b>Datadog · LangSmith</b><span>Monitoring at StockWiz, tracing in agentic-chat</span></li>
+        <li><b>AWS · Docker</b><span>4+ years with AWS; agentic-chat ships a Dockerfile</span></li>
+      </ul>
+      <details class="all-tools">
+        <summary>All tools</summary>
       <dl class="groups">
         <div class="glow"><dt>AI &amp; GenAI</dt><dd>LLMs, RAG, LangChain, LangGraph, CrewAI, AI agents, multi-agent systems, prompt engineering, embeddings, Pinecone, ChromaDB, Milvus, hybrid retrieval (BM25 + semantic), OpenAI API, Gemini API, human-in-the-loop workflows</dd></div>
         <div class="glow"><dt>Backend</dt><dd>Python, FastAPI, Flask, Pydantic, Node.js, NestJS, Express.js, REST APIs, WebSockets</dd></div>
@@ -375,6 +411,7 @@
         <div class="glow"><dt>Data</dt><dd>SQL, PostgreSQL, MySQL, MongoDB, Redis, DragonflyDB, TimescaleDB, Prisma</dd></div>
         <div class="glow"><dt>Cloud &amp; ops</dt><dd>AWS (ECS, Lambda, API Gateway, DynamoDB, S3, SNS, SQS), GCP, Azure, Docker, CI/CD, Datadog, Git, Jest, Jira/Agile, JWT, OAuth 2.0, WebRTC</dd></div>
       </dl>
+      </details>
     </section>
 
     <!-- EDUCATION -->
@@ -386,12 +423,6 @@
       </ul>
     </section>
 
-    <!-- motion: kinetic type band -->
-    <div class="kinetic" aria-hidden="true">
-      <div class="k-row outline" data-dir="-1"><span class="skew">From prompt to <span class="hl">production</span> · From prompt to <span class="hl">production</span> ·</span></div>
-      <div class="k-row" data-dir="1"><span class="skew">Forward Deployed <b class="dot">•</b> AI/ML Engineer <b class="dot">•</b> Forward Deployed <b class="dot">•</b> AI/ML Engineer <b class="dot">•</b></span></div>
-    </div>
-
     <!-- CONTACT -->
     <section class="contact band" id="contact" aria-labelledby="contact-title">
       <i class="orb" aria-hidden="true" data-speed="-0.3" style="--s:600px;right:-12%;top:-20%"></i>
@@ -401,7 +432,7 @@
           <p>Email is the fastest way to reach me.</p>
           <p class="mail"><a href="mailto:siddiquitaha72@gmail.com">siddiquitaha72@gmail.com</a><button type="button" class="btn btn-sm needs-js" id="copy">Copy</button></p>
           <p class="cta-row">
-            <a class="btn btn-acc mag" href="documents/Taha_Siddiqui_Resume_FDE.pdf" download><span class="dl-label">Download résumé (PDF)</span> <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-acc mag" href="documents/Taha_Siddiqui_Resume_FDE_Light.pdf" download><span class="dl-label">Download résumé (PDF)</span> <span aria-hidden="true">↓</span></a>
             <a class="btn mag" href="https://www.linkedin.com/in/taha-siddiqui-7759501a4/">LinkedIn <span aria-hidden="true">↗</span></a>
             <a class="btn mag" href="https://github.com/tahasiddiquiii">GitHub <span aria-hidden="true">↗</span></a>
           </p>

@@ -69,8 +69,8 @@ body { background: transparent; }
 .split .wi { display: inline-block; }
 .motion .split:not(.words-in) .wi { transform: translateY(105%) rotate(4deg); opacity: 0; }
 .motion .split.words-in .wi {
-  transition: transform .9s var(--ease), opacity .9s var(--ease);
-  transition-delay: calc(var(--i) * 55ms);
+  transition: transform .5s var(--ease), opacity .5s var(--ease);
+  transition-delay: calc(var(--i) * 30ms);
 }
 
 /* Big scroll-driven type bands */

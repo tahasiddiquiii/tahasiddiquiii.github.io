@@ -10,6 +10,9 @@
   const still = () => motionQ.matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  // Pinned sideways rides (Selected work, Experience) are switched off: every section scrolls the normal way,
+  // so recruiters can skim. Set to true to bring the rides back.
+  const RIDES = false;
   if (!still()) root.classList.add('motion');
   // Touch screens get the same scroll rides as a desktop, tuned for swipes
   if (!fine) root.classList.add('touch-rides');
@@ -94,7 +97,7 @@
       const io = new IntersectionObserver((entries) => {
         // Also show titles already above the screen (a reload halfway down the page)
         entries.forEach((en) => { if (en.isIntersecting || en.boundingClientRect.bottom < 0) { en.target.classList.add('words-in'); io.unobserve(en.target); } });
-      }, { rootMargin: '0px 0px -12% 0px' });
+      }, { rootMargin: '0px 0px 10% 0px' });
       titles.forEach((h) => io.observe(h));
     } else titles.forEach((h) => h.classList.add('words-in'));
   }
@@ -144,7 +147,7 @@
   };
   const seed = () => {
     const small = W < 700;
-    const n = Math.round(clamp((W * H) / (small ? 15000 : 17000), small ? 26 : 40, small ? 46 : 96));
+    const n = Math.round(clamp((W * H) / (small ? 24000 : 26000), small ? 16 : 26, small ? 28 : 60));
     pts = Array.from({ length: n }, () => ({
       x: Math.random() * W, y: Math.random() * H * 1.4,
       vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
@@ -204,7 +207,7 @@
       X[i] = x; Y[i] = y;
     }
     // Lines
-    const lineA = light ? 0.22 : 0.18;
+    const lineA = light ? 0.12 : 0.1;
     ctx.lineWidth = 1;
     for (let i = 0; i < P; i++) {
       for (let j = i + 1; j < P; j++) {
@@ -312,7 +315,7 @@
   const pinCards = track ? $$('.card', track) : [];
   let pinOn = false, pinStart = 0, pinDist = 1, pinRun = 1, pinHold = 0, pinMax = 0, pinLeft = 0, pinIdx = -1;
   let countB = null, countS = null;
-  if (pin && track && pinCards.length > 1 && !still()) {
+  if (RIDES && pin && track && pinCards.length > 1 && !still()) {
     const ctrl = $('.car-ctrl', work);
     const c = document.createElement('p');
     c.className = 'pin-count';
@@ -346,6 +349,7 @@
     pinIdx = -1;
   };
   const measurePin = () => {
+    if (!RIDES) return;
     if (!pin || !track || pinCards.length < 2) return;
     const headH = topBar ? topBar.offsetHeight : 64;
     const vh = vhOf();
@@ -429,7 +433,7 @@
   const ptr = { on: false, x: 0, y: 0, li: null, nx: 0, ny: 0 };
   const tilt = [];
   let ends = [];
-  if (expGrid && tl && roles.length > 1 && !still()) {
+  if (RIDES && expGrid && tl && roles.length > 1 && !still()) {
     view = document.createElement('div');
     view.className = 'exp-view';
     tl.before(view);
@@ -655,7 +659,7 @@
 
   /* ---------- Depth: the parts of each layer and each role spread apart away from the middle of the screen
      and come together as it reaches the middle. Layers also glide in from the side. Wide screens only. ---------- */
-  const depth = $$('#stages > li, #timeline > li').map((el) => ({ el, kids: [...el.children], slide: !!el.closest('#stages'), top: 0, h: 0, set: false }));
+  const depth = $$(RIDES ? '#stages > li, #timeline > li' : '#stages > li').map((el) => ({ el, kids: [...el.children], slide: !!el.closest('#stages'), top: 0, h: 0, set: false }));
 
   const measure = () => {
     measurePin();
@@ -709,15 +713,15 @@
       if (Math.abs(mid) > vh * 1.3 + d.h) continue;
       const r = clamp(mid / vh, -1, 1);
       const n = d.kids.length;
-      const amp = wide ? 56 : 30;
+      const amp = wide ? 24 : 12;
       d.kids.forEach((k, i) => {
         const f = n > 1 ? i / (n - 1) - 0.5 : 0;
         k.style.translate = '0 ' + (r * f * amp).toFixed(1) + 'px';
       });
       // Wide screens: layers glide in from the side. Phones: they fade up from a little lower instead
       if (d.slide) {
-        if (wide) { d.el.style.translate = (r * r * 48).toFixed(1) + 'px 0'; d.el.style.opacity = ''; }
-        else { d.el.style.translate = ''; d.el.style.opacity = (1 - clamp(r - 0.35, 0, 1) * 0.8).toFixed(3); }
+        if (wide) { d.el.style.translate = (r * r * 24).toFixed(1) + 'px 0'; d.el.style.opacity = ''; }
+        else { d.el.style.translate = ''; d.el.style.opacity = ''; }
       }
       d.set = true;
     }

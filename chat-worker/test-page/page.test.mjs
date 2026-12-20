@@ -346,18 +346,47 @@ const U = (state, pct = 80, extra = {}) => ({ state, percentLeft: pct, ...extra 
   const other = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
   p.$('#theme-toggle').click();
   ok(root.getAttribute('data-theme') === other, 'theme switch: switches the site theme to ' + other);
-  const want = other === 'light' ? '_Light.pdf' : 'FDE.pdf';
-  ok([...p.w.document.querySelectorAll('a[download][href^="documents/"]')].every((a) => a.getAttribute('href').endsWith(want)), 'theme switch: every résumé download follows the theme (' + other + ')');
-  ok(p.$('#contact .dl-label').textContent === 'Download ' + other + ' résumé (PDF)', 'theme switch: the contact button names the ' + other + ' résumé');
+  ok([...p.w.document.querySelectorAll('a[download][href^="documents/"]')].every((a) => a.getAttribute('href').endsWith('_Light.pdf')), 'one résumé: every résumé download is the light PDF whatever the theme (' + other + ')');
+  p.$('#theme-toggle').click();
+  ok([...p.w.document.querySelectorAll('a[download][href^="documents/"]')].every((a) => a.getAttribute('href').endsWith('_Light.pdf')), 'one résumé: still the light PDF after switching back');
+  ok(p.$('#contact .dl-label').textContent === 'Download résumé (PDF)', 'one résumé: the contact button says Download résumé (PDF)');
 }
 
 {
-  // 13. Selected work carousel: on touch screens nothing changes the scroller's style while it is swiped.
-  const css = (await import('node:fs')).readFileSync(new URL('../../assets/css/site.css', import.meta.url), 'utf8');
-  const mask = css.indexOf('.cards { mask-image');
-  const touchGuard = css.lastIndexOf('@media (hover: hover) and (pointer: fine)', mask);
-  ok(mask > 0 && touchGuard > 0 && mask - touchGuard < 300, 'carousel: the right-edge fade (mask) applies only to mouse devices');
-  ok(/@media \(hover: none\) \{ \.card:hover, \.card:focus-within \{ transform: none; \} \}/.test(css), 'carousel: tapped cards do not lift on touch screens');
+  // 13. Selected work: case studies in a grid (no sideways carousel), each with goal, built and result, and an ask button.
+  const p = await page({ live: false });
+  const cases = [...p.w.document.querySelectorAll('#cases .case')];
+  ok(cases.length === 5 && !p.$('#cards') && !p.$('#prev') && !p.$('#next'), 'work: five case studies, no carousel controls');
+  ok(cases.every((c) => [...c.querySelectorAll('.cs dt')].map((d) => d.textContent).join() === 'Goal,Built,Result'), 'work: every case has Goal, Built and Result');
+  const b = p.$('#work-calls .ask-about');
+  b.click();
+  await sleep(150);
+  ok(/Call-Analytics/.test(p.lastAgent().textContent), 'work: "Ask the agent about this" answers about that project');
+  ok(!/\d+ms/.test(p.$('#log').textContent), 'chat: prewritten answers show no made-up timings');
+}
+
+{
+  // 14. Match my job: a pasted description is matched in the browser, gaps are listed, nothing is sent.
+  const p = await page({ live: false });
+  p.$('#jd').value = 'We are hiring an AI Engineer with Python, FastAPI, LangGraph and RAG experience. Kubernetes and Go a plus. You will work with customers on production LLM systems.';
+  p.$('#jd-go').click();
+  const out = p.$('#jd-out').textContent;
+  ok(/Python/.test(out) && /LangGraph/.test(out) && /RAG/.test(out), 'match: finds the skills in the description');
+  ok(/Not on this site: kubernetes/.test(out), 'match: lists requirements the site does not mention');
+  ok(p.calls.length === 0, 'match: nothing is sent over the network');
+  p.$('#jd').value = 'short';
+  p.$('#jd-go').click();
+  ok(/Paste a few lines/.test(p.$('#jd-out').textContent), 'match: asks for more text when too little is pasted');
+}
+
+{
+  // 15. Phone menu: the button opens and closes the section links.
+  const p = await page({ live: false });
+  const btn = p.$('#menu-toggle');
+  btn.click();
+  ok(p.$('.top').classList.contains('menu-open') && btn.getAttribute('aria-expanded') === 'true', 'menu: opens');
+  p.$('#site-links a').click();
+  ok(!p.$('.top').classList.contains('menu-open') && btn.getAttribute('aria-expanded') === 'false', 'menu: a link closes it');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

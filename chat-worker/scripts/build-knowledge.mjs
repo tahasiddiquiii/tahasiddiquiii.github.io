@@ -48,13 +48,14 @@ const add = (cite, title, body) => {
 };
 
 // Hero, without the demo console (its text is the scripted agent, not the profile).
-add('resume', 'About Taha', text(drop(byId(html, 'top'), 'console')).replace(/ (?:Dark Light Download|See selected work).*$/, ''));
+// The short phone intro repeats the long one, so it is left out; the text stops at the hero buttons.
+add('resume', 'About Taha', text(drop(byId(html, 'top'), 'console')).replace(/ 4\+ years in Python, FastAPI, React and AWS\. I trace problems.*$/, '').replace(/ (?:Dark Light Download|Email me|See selected work).*$/, ''));
 add('exp', 'Numbers', text(byId(html, 'proof')));
 add('pipeline', 'Every layer of an agent', text(drop(byId(html, 'pipeline'), 'trace')));
 add('process', 'How Taha works an issue', text(byId(html, 'process')));
 add('triage', 'When the AI answers wrong', text(byId(html, 'triage')));
 for (const [id, cite] of [['work-health', 'health'], ['work-stockwiz', 'stockwiz'], ['work-enterprise', 'enterprise'], ['work-agentic', 'agentic'], ['work-calls', 'calls']]) {
-  add(cite, 'Selected work', text(byId(html, id)).replace(/\bMore\b/g, ' '));
+  add(cite, 'Selected work', text(byId(html, id)).replace(/\bMore\b|Ask the agent about this|View code/g, ' '));
 }
 for (const [id, cite] of [['stockwiz', 'stockwiz'], ['rpa', 'rpa'], ['dear-doc', 'deardoc'], ['mitt-arv', 'mittarv']]) {
   add(cite, 'Experience', text(byId(html, id)));

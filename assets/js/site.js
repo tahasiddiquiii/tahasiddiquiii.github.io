@@ -8,17 +8,13 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const motionQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => motionQ.matches;
-  const RESUME_DARK = 'documents/Taha_Siddiqui_Resume_FDE.pdf';
   const RESUME_LIGHT = 'documents/Taha_Siddiqui_Resume_FDE_Light.pdf';
-  // Which résumé downloads: the one that matches the site theme (the theme switch in the header picks it)
-  const resumeVer = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
-  const resume = (v = resumeVer()) => (v === 'light' ? RESUME_LIGHT : RESUME_DARK);
+  // One résumé for everyone: the light PDF prints well and reads cleanly in applicant tracking systems
+  const resume = () => RESUME_LIGHT;
   const syncResume = () => {
-    const v = resumeVer();
-    $$('a[href^="documents/Taha_Siddiqui_Resume_FDE"]').forEach((a) => a.setAttribute('href', resume(v)));
-    $$('.dl-label').forEach((n) => { n.textContent = 'Download ' + v + ' résumé (PDF)'; });
-    $$('a.dl').forEach((n) => { n.textContent = 'Download ' + v + ' résumé (PDF) ↓'; });
-    $$('.nav-resume').forEach((n) => n.setAttribute('aria-label', 'Download résumé, ' + v + ' version (PDF)'));
+    $$('a[href^="documents/Taha_Siddiqui_Resume_FDE"]').forEach((a) => a.setAttribute('href', RESUME_LIGHT));
+    $$('.dl-label').forEach((n) => { n.textContent = 'Download résumé (PDF)'; });
+    $$('.nav-resume').forEach((n) => n.setAttribute('aria-label', 'Download résumé (PDF)'));
   };
   const mailLink = $('.mail a[href^="mailto:"]');
   const EMAIL = mailLink ? mailLink.textContent.trim() : '';
@@ -77,9 +73,9 @@
   const copyBtn = $('#copy');
   if (copyBtn) copyBtn.addEventListener('click', copyEmail);
 
-  const downloadResume = (v) => {
+  const downloadResume = () => {
     const a = document.createElement('a');
-    a.href = resume(v); a.download = '';
+    a.href = resume(); a.download = '';
     document.body.appendChild(a); a.click(); a.remove();
   };
 
@@ -98,7 +94,7 @@
     rpa: ['RPA Technologies', '#rpa'],
     deardoc: ['Dear-Doc', '#dear-doc'],
     mittarv: ['Mitt Arv', '#mitt-arv'],
-    resume: ['Résumé PDF', RESUME_DARK, true],
+    resume: ['Résumé PDF', RESUME_LIGHT, true],
     process: ['How I work', '#process'],
     triage: ['AI triage', '#triage'],
     health: ['Healthcare AI', '#work-health'],
@@ -115,13 +111,13 @@
   const SCRIPTS = {
     intro: {
       q: 'Who is Taha and what does he do?',
-      tools: [['retrieve(resume, query="role, stack")', '3 chunks · 112ms']],
+      tools: [['source: résumé · role, stack', 'prewritten']],
       p: 'Taha is a Forward Deployed Engineer with 4+ years in Python, FastAPI, React and AWS. He builds and supports LLM, RAG and multi-agent apps in production, including in healthcare.',
       cites: ['stockwiz', 'rpa', 'resume'],
     },
     debug: {
       q: 'How do you debug a production issue?',
-      tools: [['retrieve(resume, query="debugging process")', '4 chunks · 96ms']],
+      tools: [['source: résumé · debugging process', 'prewritten']],
       p: 'The same four steps every time:',
       items: [
         ['Reproduce', 'start from the user’s report. At Dear-Doc, that’s how he worked through UI defects in a live healthcare app.'],
@@ -133,11 +129,7 @@
     },
     wrong: {
       q: 'What happens when an AI answer is wrong?',
-      tools: [
-        ['inspect(trace, span="prompt")', 'checked'],
-        ['inspect(trace, span="retrieval")', 'checked'],
-        ['inspect(trace, span="response")', 'checked'],
-      ],
+      tools: [['source: site · when the AI answers wrong', 'prewritten']],
       p: 'He checks each layer on its own:',
       items: [
         ['Prompt', 'did the instruction, question and history reach the model as intended? Usually a prompt or config fix.'],
@@ -148,7 +140,7 @@
     },
     health: {
       q: 'Show me healthcare work',
-      tools: [['search(projects, tag="healthcare")', '3 results · 88ms']],
+      tools: [['source: site · healthcare projects', 'prewritten']],
       p: 'Three pieces of healthcare work:',
       items: [
         ['Clinical assistant', 'at RPA Technologies he delivered a multi-agent assistant for clinical summarization, diagnosis assistance and recovery recommendations over 10+ GB of medical data.'],
@@ -159,7 +151,7 @@
     },
     stack: {
       q: 'What’s your stack?',
-      tools: [['retrieve(resume, section="skills")', '6 chunks · 74ms']],
+      tools: [['source: résumé · skills', 'prewritten']],
       p: 'Grouped from the résumé:',
       items: [
         ['Backend', 'Python, FastAPI, Flask, Pydantic, Node.js, NestJS, REST APIs, WebSockets.'],
@@ -172,7 +164,7 @@
     },
     resume: {
       q: 'Download résumé',
-      tools: [['fetch(resume.pdf)', '1 file · 41ms']],
+      tools: [['file: résumé PDF', 'ready']],
       p: 'Here’s the résumé as a PDF.',
       download: true,
       cites: [],
@@ -274,7 +266,7 @@
 
   const finish = (li, s) => {
     if (s.download) {
-      const a = el('a', 'btn btn-acc btn-sm dl', 'Download ' + resumeVer() + ' résumé (PDF) ↓');
+      const a = el('a', 'btn btn-acc btn-sm dl', 'Download résumé (PDF) ↓');
       a.href = resume(); a.download = '';
       li.appendChild(a);
     }
@@ -436,8 +428,8 @@
   // The scripted answer for a typed question. In live mode it is tagged and offers next questions.
   const scriptedFor = (q, fallback) => {
     const { best, score } = retrieve(q);
-    const meta = score ? score + (score === 1 ? ' match' : ' matches') + ' · ' + (40 + Math.floor(Math.random() * 80)) + 'ms' : '0 matches';
-    const call = 'search(facts, q="' + (q.length > 32 ? q.slice(0, 32) + '…' : q) + '")';
+    const meta = score ? score + (score === 1 ? ' keyword match' : ' keyword matches') : 'no match';
+    const call = 'résumé lookup: "' + (q.length > 32 ? q.slice(0, 32) + '…' : q) + '"';
     let s;
     if (best && best.go) {
       const g = SCRIPTS[best.go];
@@ -749,6 +741,102 @@
       input.value = '';
       if (liveOn()) askLive(q); else askFree(q);
     });
+
+    /* ---------- "Ask the agent about this": a project card hands its question to the chat ---------- */
+    const askTyped = (q) => {
+      const box = $('#console');
+      if (box) box.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' });
+      if (liveOn()) askLive(q); else askFree(q);
+    };
+    $$('.ask-about').forEach((b) => b.addEventListener('click', () => askTyped(b.dataset.q)));
+
+    /* ---------- Match my job: a pasted job description is compared with the skills on this site, in the browser ---------- */
+    const SKILLS = [
+      ['Python', ['python'], 'StockWiz order engine, RPA agent platform', 'stockwiz'],
+      ['FastAPI', ['fastapi'], 'StockWiz services, agentic-chat API', 'stockwiz'],
+      ['LLMs', ['llm', 'llms', 'large language model', 'large language models', 'genai', 'generative ai', 'gen ai'], 'Strategy advisor, clinical assistant, agent platform', 'rpa'],
+      ['RAG', ['rag', 'retrieval augmented', 'retrieval-augmented'], 'StockWiz strategy advisor, multi-RAG platform, agentic-chat', 'enterprise'],
+      ['AI agents', ['agent', 'agents', 'agentic', 'multi-agent', 'multi agent', 'autonomous agents'], 'Multi-agent clinical assistant, agentic-chat', 'agentic'],
+      ['LangChain', ['langchain'], 'StockWiz advisor, RPA platform', 'enterprise'],
+      ['LangGraph', ['langgraph'], 'agentic-chat planner → responder graph', 'agentic'],
+      ['CrewAI', ['crewai', 'crew ai'], 'Listed in the stack', 'stack'],
+      ['Embeddings & vector search', ['embedding', 'embeddings', 'vector', 'vector database', 'vector db', 'pinecone', 'chromadb', 'chroma', 'milvus', 'qdrant', 'semantic search'], 'Ingestion pipelines, Qdrant in agentic-chat', 'enterprise'],
+      ['Hybrid search', ['bm25', 'hybrid search', 'hybrid retrieval', 'reranking', 'reranker'], 'BM25 + semantic retrieval, FlashRank reranker', 'pipeline'],
+      ['Prompt engineering', ['prompt', 'prompting', 'prompt engineering'], 'Prompt-first triage of wrong answers', 'triage'],
+      ['Guardrails & evaluation', ['guardrail', 'guardrails', 'evaluation', 'evals', 'ragas', 'llm evaluation'], 'NeMo Guardrails, 6 RAGAS metrics, eval scripts', 'agentic'],
+      ['LLM observability', ['observability', 'monitoring', 'langsmith', 'logfire', 'tracing', 'datadog'], 'Datadog at StockWiz, LangSmith and Logfire tracing', 'pipeline'],
+      ['Local / open models', ['ollama', 'open-source llm', 'open source llm', 'local llm', 'qwen', 'llama'], 'Call-Analytics on Qwen2.5-3B via Ollama', 'calls'],
+      ['React / Next.js', ['react', 'react.js', 'reactjs', 'next.js', 'nextjs'], 'Front ends, listed in the stack', 'stack'],
+      ['TypeScript / JavaScript', ['typescript', 'javascript'], 'Listed in the stack', 'stack'],
+      ['Node.js', ['node.js', 'nodejs', 'node', 'nestjs', 'express'], 'Listed in the stack', 'stack'],
+      ['Flutter / Dart', ['flutter', 'dart', 'mobile'], '5 production Flutter apps, Dear-Doc, Mitt Arv', 'rpa'],
+      ['REST APIs', ['rest', 'rest api', 'rest apis', 'api', 'apis', 'microservices'], 'Async Python services and REST APIs', 'stockwiz'],
+      ['WebSockets / real-time', ['websocket', 'websockets', 'real-time', 'realtime', 'streaming', 'webrtc'], 'Market data pipelines, motion analysis', 'stockwiz'],
+      ['SQL databases', ['sql', 'postgres', 'postgresql', 'mysql', 'timescaledb'], 'TimescaleDB for backtesting, PostgreSQL', 'stockwiz'],
+      ['NoSQL & caching', ['mongodb', 'redis', 'dragonflydb', 'nosql', 'caching'], 'DragonflyDB caching at StockWiz', 'stockwiz'],
+      ['AWS', ['aws', 'lambda', 'ecs', 's3', 'dynamodb', 'sqs', 'sns', 'api gateway', 'amazon web services'], '4+ years with AWS (ECS, Lambda, S3 and more)', 'stack'],
+      ['GCP / Azure', ['gcp', 'google cloud', 'azure'], 'Listed in the stack', 'stack'],
+      ['Docker & CI/CD', ['docker', 'container', 'containers', 'ci/cd', 'devops'], 'agentic-chat Dockerfile, CI/CD in the stack', 'agentic'],
+      ['Machine learning', ['machine learning', 'ml', 'pytorch', 'tensorflow', 'keras', 'scikit-learn', 'sklearn', 'deep learning'], 'PyTorch, TensorFlow, Scikit-Learn in the stack', 'stack'],
+      ['Computer vision', ['computer vision', 'opencv', 'mediapipe'], 'Motion analysis: 85% gain in evaluation accuracy', 'health'],
+      ['Production support & debugging', ['debug', 'debugging', 'troubleshoot', 'troubleshooting', 'production support', 'incident', 'incidents', 'root cause', 'on-call'], 'Reproduce → isolate → fix → verify loop', 'process'],
+      ['Customer-facing / forward deployed', ['forward deployed', 'customer-facing', 'customer facing', 'client-facing', 'client facing', 'deployment engineer', 'solutions engineer', 'customers', 'clients'], 'Framework reused across client deployments', 'enterprise'],
+      ['Healthcare', ['healthcare', 'health', 'medical', 'clinical'], 'Clinical assistant over 10+ GB of medical data', 'health'],
+      ['Fintech / trading', ['fintech', 'trading', 'finance', 'financial', 'payments'], 'StockWiz: 5,000+ orders per second', 'stockwiz'],
+      ['Testing', ['unit test', 'unit tests', 'testing', 'test-driven', 'pytest', 'jest'], 'Unit tests at Dear-Doc, 30 tests in Call-Analytics', 'calls'],
+      ['Agile & Jira', ['agile', 'scrum', 'jira'], 'Agile sprints at Mitt Arv', 'mittarv'],
+    ];
+    // Common requirements that this site doesn't mention, so a recruiter can see the gap honestly
+    const OTHERS = ['java', 'golang', 'rust', 'c++', 'c#', '.net', 'scala', 'kotlin', 'swift', 'ruby', 'php', 'kubernetes', 'k8s', 'terraform', 'kafka', 'spark', 'airflow', 'dbt', 'snowflake', 'databricks', 'graphql', 'elasticsearch', 'llamaindex', 'hugging face', 'fine-tuning', 'fine tuning', 'mlops', 'sagemaker', 'bedrock', 'vertex ai', 'angular', 'vue', 'salesforce', 'tableau', 'power bi'];
+    const esc = (k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const has = (text, k) => new RegExp('(^|[^a-z0-9+#.])' + esc(k) + '($|[^a-z0-9+#])', 'i').test(text);
+    const jd = $('#jd');
+    const jdOut = $('#jd-out');
+    const jdBtn = $('#jd-go');
+    if (jd && jdOut && jdBtn) {
+      const run = () => {
+        const text = (jd.value || '').toLowerCase();
+        jdOut.innerHTML = '';
+        if (text.trim().length < 40) { jdOut.appendChild(el('p', 'jd-note', 'Paste a few lines of the job description first.')); return; }
+        const hits = SKILLS.filter(([, keys]) => keys.some((k) => has(text, k)));
+        const gaps = OTHERS.filter((k) => has(text, k));
+        const head = el('p', 'jd-score');
+        head.appendChild(el('b', '', String(hits.length)));
+        head.appendChild(document.createTextNode(hits.length === 1 ? ' skill in this description matches my work' : ' skills in this description match my work'));
+        jdOut.appendChild(head);
+        if (hits.length) {
+          const ul = el('ul', 'jd-hits');
+          hits.forEach(([name, , where, key]) => {
+            const li = el('li');
+            li.appendChild(el('b', '', name));
+            const a = el('a', '', where);
+            const c = C[key];
+            a.href = c ? (c[2] ? resume() : c[1]) : '#work';
+            li.appendChild(a);
+            ul.appendChild(li);
+          });
+          jdOut.appendChild(ul);
+        }
+        if (gaps.length) {
+          const g = el('p', 'jd-gaps');
+          g.appendChild(el('b', '', 'Not on this site: '));
+          g.appendChild(document.createTextNode(gaps.slice(0, 8).join(', ') + '. Ask me directly about these.'));
+          jdOut.appendChild(g);
+        }
+        if (hits.length) {
+          const b = el('button', 'btn btn-sm btn-acc', 'Ask the agent how I fit');
+          b.type = 'button';
+          const top = hits.slice(0, 5).map(([n]) => n).join(', ');
+          const q = ('How does Taha’s experience fit a role that needs ' + top + '?').slice(0, 290);
+          b.addEventListener('click', () => askTyped(q));
+          const row = el('p', 'jd-actions');
+          row.appendChild(b);
+          if (EMAIL) { const m = el('a', 'btn btn-sm', 'Email me about the role'); m.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('A role that may fit you'); row.appendChild(m); }
+          jdOut.appendChild(row);
+        }
+      };
+      jdBtn.addEventListener('click', run);
+    }
     if (liveOn() && pill) {
       pill.hidden = false;
       if (meter) meter.hidden = false;
@@ -767,6 +855,21 @@
       log.innerHTML = '';
       setTimeout(() => ask('intro'), 450);
     }
+  }
+
+  /* ---------- Phone menu: the section links fold into a menu button on narrow screens ---------- */
+  const menuBtn = $('#menu-toggle');
+  const topBar = $('.top');
+  if (menuBtn && topBar) {
+    const setMenu = (open) => {
+      topBar.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    menuBtn.addEventListener('click', () => setMenu(!topBar.classList.contains('menu-open')));
+    $$('#site-links a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && topBar.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
+    document.addEventListener('click', (e) => { if (topBar.classList.contains('menu-open') && !topBar.contains(e.target)) setMenu(false); });
   }
 
   /* ---------- Command palette ---------- */
@@ -810,8 +913,7 @@
     ['Ask: AI answer is wrong', 'Agent', () => askFromPalette('wrong'), 'triage hallucination'],
     ['Ask: healthcare', 'Agent', () => askFromPalette('health'), 'medical clinical'],
     ['Ask: stack', 'Agent', () => askFromPalette('stack'), 'skills'],
-    ['Download résumé (dark)', 'File', () => downloadResume('dark'), 'resume cv pdf dark black'],
-    ['Download résumé (light)', 'File', () => downloadResume('light'), 'resume cv pdf light white print'],
+    ['Download résumé (PDF)', 'File', () => downloadResume(), 'resume cv pdf print'],
     ['Copy email', 'Action', copyEmail, 'contact mail'],
     ['Switch light / dark theme', 'Action', toggleTheme, 'theme mode appearance colour color'],
     ['Open GitHub', 'Link', () => window.open('https://github.com/tahasiddiquiii', '_blank', 'noopener'), 'code repos'],
