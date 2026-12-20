@@ -217,19 +217,21 @@
 :root[data-theme="light"][data-accent="mono"] { --hi: #111315; --hi-rgb: 17, 19, 21; --hi-ink: #ffffff; }
 
 /* 1. Light and shade: a fine dot grid on warm paper, and a soft accent glow at the top of each section */
-:root[data-theme="light"] body {
+:root[data-theme="light"] html {
   background:
     radial-gradient(circle at 1px 1px, rgba(16, 24, 40, .07) 1px, transparent 1.4px) 0 0 / 26px 26px,
     var(--bg);
 }
+/* The body stays see-through so the 3D universe and the moving stars show behind the page, as in dark */
+:root[data-theme="light"] body { background: transparent; }
+:root[data-theme="light"] #core, :root[data-theme="light"] #fx { z-index: -2; }
 :root[data-theme="light"] main > section { position: relative; }
-:root[data-theme="light"] main > section:not(.intro):not(#experience)::before {
+:root[data-theme="light"] main > section:not(.intro)::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
   left: 50%; top: 0; width: min(1200px, 110vw); height: 420px; translate: -50% -30%;
   background: radial-gradient(closest-side, rgba(var(--hi-rgb), .22), rgba(var(--hi-rgb), 0));
   filter: blur(10px);
 }
-:root[data-theme="light"] .intro-stick { background: radial-gradient(60% 50% at 50% 45%, rgba(var(--hi-rgb), .2), transparent 70%); }
 
 /* 2. Highlighter accent: bright accent fills with dark text, like a marker pen */
 :root[data-theme="light"] .btn-acc { background: var(--hi); color: var(--hi-ink); border-color: rgba(16, 24, 40, .14); }
@@ -259,9 +261,8 @@
   :root[data-theme="light"] .case:hover { scale: 1.015; box-shadow: var(--card-shadow-up); border-color: rgba(var(--hi-rgb), .8); }
 }
 
-/* 5. Two dark spotlight bands, even in light mode: the chat box and the Experience wave */
-:root[data-theme="light"] .console,
-:root[data-theme="light"] #experience {
+/* 5. A dark spotlight for the chat box, even in light mode (Experience stays light, like the rest of the page) */
+:root[data-theme="light"] .console {
   color-scheme: dark;
   --bg: #0b0c0e; --bg2: #101216; --panel: rgba(255, 255, 255, .04); --panel2: rgba(255, 255, 255, .07);
   --line: rgba(255, 255, 255, .1); --line2: rgba(255, 255, 255, .18);
@@ -271,12 +272,8 @@
   --con-grad: linear-gradient(180deg, #15171b, #0e1013); --well: rgba(0, 0, 0, .3);
   color: var(--ink);
 }
-:root[data-theme="light"][data-accent="mono"] .console,
-:root[data-theme="light"][data-accent="mono"] #experience { --acc: #f2f2f0; --acc-hover: #fff; --acc-soft: rgba(242, 242, 240, .1); --acc-line: rgba(242, 242, 240, .32); }
+:root[data-theme="light"][data-accent="mono"] .console { --acc: #f2f2f0; --acc-hover: #fff; --acc-soft: rgba(242, 242, 240, .1); --acc-line: rgba(242, 242, 240, .32); }
 :root[data-theme="light"] .console { background: var(--con-grad); }
-:root[data-theme="light"] #experience {
-  background: #0d0f12; box-shadow: 0 0 0 100vmax #0d0f12; clip-path: inset(0 -100vmax);
-}
 
 /* 6. Coloured shadows: accent-tinted glows under the chat box, buttons and the photo */
 :root[data-theme="light"] .console { box-shadow: 0 0 0 4px rgba(var(--hi-rgb), .35), 0 50px 100px -40px rgba(var(--hi-rgb), .75), 0 30px 60px -30px rgba(16, 24, 40, .45); }
