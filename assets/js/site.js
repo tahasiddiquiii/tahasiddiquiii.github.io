@@ -68,7 +68,7 @@
       try { localStorage.setItem('theme-hint', 'seen'); } catch (e) { /* private mode */ }
       dropHint();
       const first = $('.tp-accents button[aria-pressed="true"]', panel) || $('button', panel);
-      if (first) first.focus();
+      if (first) first.focus({ preventScroll: true });
     }
   };
   if (themeBtn) themeBtn.addEventListener('click', (e) => { e.stopPropagation(); if (panel) openPanel(panel.hidden); else toggleTheme(); });
