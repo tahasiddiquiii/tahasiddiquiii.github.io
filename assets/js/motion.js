@@ -737,11 +737,10 @@
       const x = b.dir > 0 ? -prog * travel : -travel + prog * travel;
       b.el.style.translate = x.toFixed(1) + 'px 0';
     }
-    // Portrait opens up like a shutter
+    // Portrait settles in with a slight zoom (no wipe, so the face is visible from the start)
     if (portrait) {
       const pp = clamp((y + vh - portraitTop) / (vh * 0.6), 0, 1);
-      portrait.style.setProperty('--clip', ((1 - pp) * 60).toFixed(1) + '%');
-      portrait.style.scale = (1.08 - pp * 0.08).toFixed(3);
+      portrait.style.scale = (1.05 - pp * 0.05).toFixed(3);
     }
   };
 

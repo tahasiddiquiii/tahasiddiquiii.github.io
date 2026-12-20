@@ -96,8 +96,6 @@ body { background: transparent; }
 
 /* Portrait and cards: a little depth while they pass */
 .portrait { will-change: translate, scale; }
-.motion .contact-card .portrait { clip-path: inset(var(--clip, 0%) 0 0 0 round 20px); }
-@media (max-width: 760px) { .motion .contact-card .portrait { clip-path: inset(var(--clip, 0%) 0 0 0); } }
 
 /* Colour wash behind the page: two soft gradients that travel across the screen as you scroll (parallax) */
 .aura { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }

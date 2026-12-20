@@ -488,12 +488,12 @@ html:not(.js) .cards { scrollbar-width: thin; }
 .mail a { overflow-wrap: anywhere; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .portrait {
-  width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 20px;
+  width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 60% 30%; border-radius: 20px;
   filter: grayscale(.15) contrast(1.05); border: 1px solid var(--line2);
 }
 @media (max-width: 760px) {
   .contact-card { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
-  .portrait { order: -1; aspect-ratio: 16 / 11; border: 0; border-bottom: 1px solid var(--line2); border-radius: 0; object-position: 50% 28%; }
+  .portrait { order: -1; aspect-ratio: 16 / 11; border: 0; border-bottom: 1px solid var(--line2); border-radius: 0; object-position: 62% 36%; }
   .say { padding: 24px 22px 26px; gap: 14px; }
   .contact h2 { font-size: clamp(30px, 8.4vw, 40px); }
   .mail { font-size: 18px; justify-content: space-between; gap: 10px; }
