@@ -202,3 +202,84 @@
 .timeline.waved > li.reached { transform: none; opacity: 1; filter: none; }
 .timeline.waved h3 { font-size: clamp(24px, 2.6vw, 34px); }
 @media (prefers-reduced-motion: reduce) { .timeline.waved > li { transform: none; opacity: 1; filter: none; } }
+
+/* ---------- Light theme "studio": warm paper, highlighter accent, floating cards, dark spotlight bands ---------- */
+:root[data-theme="light"] {
+  --bg: #faf9f6; --bg2: #ffffff;
+  --hi: #c5f23d; --hi-rgb: 197, 242, 61; --hi-ink: #111315;
+  --head-bg: rgba(250, 249, 246, .82);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px -14px rgba(16, 24, 40, .16), 0 34px 60px -40px rgba(var(--hi-rgb), .5);
+  --card-shadow-up: 0 2px 4px rgba(16, 24, 40, .06), 0 22px 44px -18px rgba(16, 24, 40, .22), 0 44px 80px -40px rgba(var(--hi-rgb), .7);
+}
+:root[data-theme="light"][data-accent="ice"] { --hi: #8fd0ff; --hi-rgb: 143, 208, 255; }
+:root[data-theme="light"][data-accent="ember"] { --hi: #ff9a68; --hi-rgb: 255, 122, 61; }
+:root[data-theme="light"][data-accent="violet"] { --hi: #c4b2ff; --hi-rgb: 160, 130, 255; }
+:root[data-theme="light"][data-accent="mono"] { --hi: #111315; --hi-rgb: 17, 19, 21; --hi-ink: #ffffff; }
+
+/* 1. Light and shade: a fine dot grid on warm paper, and a soft accent glow at the top of each section */
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(16, 24, 40, .07) 1px, transparent 1.4px) 0 0 / 26px 26px,
+    var(--bg);
+}
+:root[data-theme="light"] main > section { position: relative; }
+:root[data-theme="light"] main > section:not(.intro):not(#experience)::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: 0; width: min(1200px, 110vw); height: 420px; translate: -50% -30%;
+  background: radial-gradient(closest-side, rgba(var(--hi-rgb), .22), rgba(var(--hi-rgb), 0));
+  filter: blur(10px);
+}
+:root[data-theme="light"] .intro-stick { background: radial-gradient(60% 50% at 50% 45%, rgba(var(--hi-rgb), .2), transparent 70%); }
+
+/* 2. Highlighter accent: bright accent fills with dark text, like a marker pen */
+:root[data-theme="light"] .btn-acc { background: var(--hi); color: var(--hi-ink); border-color: rgba(16, 24, 40, .14); }
+:root[data-theme="light"] .btn-acc:hover { background: var(--hi); color: var(--hi-ink); filter: saturate(1.15) brightness(.97); }
+:root[data-theme="light"] .status { background: rgba(var(--hi-rgb), .32); border-color: rgba(var(--hi-rgb), .9); }
+:root[data-theme="light"] .name-block h1 .kin .w + .w {
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, rgba(var(--hi-rgb), .85) 58%, rgba(var(--hi-rgb), .85) 88%, transparent 88%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: .04em;
+}
+:root[data-theme="light"] .head h2::after {
+  content: ''; display: block; width: 64px; height: 7px; margin-top: 16px; border-radius: 4px; background: var(--hi);
+  transform-origin: left; animation: hiIn .9s var(--ease) both; animation-timeline: view(); animation-range: entry 10% cover 30%;
+}
+@keyframes hiIn { from { transform: scaleX(0); } to { transform: none; } }
+:root[data-theme="light"] .toast, :root[data-theme="light"] .theme-hint { background: var(--hi); color: var(--hi-ink); }
+:root[data-theme="light"] ::selection { background: rgba(var(--hi-rgb), .6); color: var(--ink); }
+
+/* 3. Floating white cards with soft shadows that lift on hover */
+:root[data-theme="light"] .glow:not(.console),
+:root[data-theme="light"] .case, :root[data-theme="light"] .contact-card {
+  background: #ffffff; border-color: rgba(16, 24, 40, .07); box-shadow: var(--card-shadow);
+  transition: scale .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
+}
+@media (hover: hover) {
+  :root[data-theme="light"] .glow:not(.console):hover,
+  :root[data-theme="light"] .case:hover { scale: 1.015; box-shadow: var(--card-shadow-up); border-color: rgba(var(--hi-rgb), .8); }
+}
+
+/* 5. Two dark spotlight bands, even in light mode: the chat box and the Experience wave */
+:root[data-theme="light"] .console,
+:root[data-theme="light"] #experience {
+  color-scheme: dark;
+  --bg: #0b0c0e; --bg2: #101216; --panel: rgba(255, 255, 255, .04); --panel2: rgba(255, 255, 255, .07);
+  --line: rgba(255, 255, 255, .1); --line2: rgba(255, 255, 255, .18);
+  --ink: #eceef0; --muted: #a4a9b0; --dim: #858b93;
+  --acc: var(--hi); --acc-hover: var(--hi); --acc-ink: #0b0c0e;
+  --acc-soft: rgba(var(--hi-rgb), .14); --acc-line: rgba(var(--hi-rgb), .4); --glow: rgba(var(--hi-rgb), .1);
+  --con-grad: linear-gradient(180deg, #15171b, #0e1013); --well: rgba(0, 0, 0, .3);
+  color: var(--ink);
+}
+:root[data-theme="light"][data-accent="mono"] .console,
+:root[data-theme="light"][data-accent="mono"] #experience { --acc: #f2f2f0; --acc-hover: #fff; --acc-soft: rgba(242, 242, 240, .1); --acc-line: rgba(242, 242, 240, .32); }
+:root[data-theme="light"] .console { background: var(--con-grad); }
+:root[data-theme="light"] #experience {
+  background: #0d0f12; box-shadow: 0 0 0 100vmax #0d0f12; clip-path: inset(0 -100vmax);
+}
+
+/* 6. Coloured shadows: accent-tinted glows under the chat box, buttons and the photo */
+:root[data-theme="light"] .console { box-shadow: 0 0 0 4px rgba(var(--hi-rgb), .35), 0 50px 100px -40px rgba(var(--hi-rgb), .75), 0 30px 60px -30px rgba(16, 24, 40, .45); }
+:root[data-theme="light"] .btn-acc { box-shadow: 0 10px 24px -10px rgba(var(--hi-rgb), .95), 0 1px 0 rgba(255, 255, 255, .6) inset; }
+:root[data-theme="light"] .portrait { box-shadow: 0 30px 60px -26px rgba(var(--hi-rgb), .8), 0 12px 30px -16px rgba(16, 24, 40, .3); }
+:root[data-theme="light"][data-accent="mono"] .btn-acc { box-shadow: 0 10px 24px -12px rgba(17, 19, 21, .55); }

@@ -44,7 +44,7 @@
   const applyTheme = (t, save) => {
     if (save && !still()) { root.classList.add('theme-fade'); setTimeout(() => root.classList.remove('theme-fade'), 350); }
     root.setAttribute('data-theme', t);
-    if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#f6f7f4' : '#0b0c0e');
+    if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#faf9f6' : '#0b0c0e');
     if (themeBtn) themeBtn.setAttribute('aria-label', 'Theme: ' + accentName() + ', ' + (t === 'light' ? 'light' : 'dark') + '. Change theme');
     syncResume();
     if (save) { try { localStorage.setItem('theme', t); } catch (e) { /* private mode */ } }

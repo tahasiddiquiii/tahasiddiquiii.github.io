@@ -123,8 +123,10 @@
       const c = cssColor('--acc'), ink = cssColor('--ink'), light = isLight();
       const blend = light ? THREE.NormalBlending : THREE.AdditiveBlending;
       [pmat, lmat, ringMat, runnerMat, amat, tmat].forEach((m) => { m.color.setHex(c); m.blending = blend; m.needsUpdate = true; });
-      fmat.color.setHex(ink); fmat.blending = blend; fmat.needsUpdate = true;
-      fmat.opacity = light ? 0.35 : 0.5;
+      // Light theme draws the scene like a blueprint: charcoal lines and rings, accent-coloured nodes
+      if (light) [lmat, ringMat, tmat].forEach((m) => { m.color.setHex(0x2a2f36); });
+      fmat.color.setHex(light ? 0x3a4048 : ink); fmat.blending = blend; fmat.needsUpdate = true;
+      fmat.opacity = light ? 0.42 : 0.5;
     };
     paint();
     new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
@@ -215,10 +217,10 @@
         r.rp[0] = Math.cos(a) * r.R; r.rp[1] = Math.sin(a) * r.R * 0.92; r.rp[2] = 0; r.rgeo.attributes.position.needsUpdate = true;
       });
       const o = cur[4];
-      pmat.opacity = 0.95 * o; lmat.opacity = (isLight() ? 0.32 : 0.22) * o * (1 - 0.4 * e);
-      ringMat.opacity = (isLight() ? 0.22 : 0.16) * o; runnerMat.opacity = 0.9 * o;
+      pmat.opacity = 0.95 * o; lmat.opacity = (isLight() ? 0.4 : 0.22) * o * (1 - 0.4 * e);
+      ringMat.opacity = (isLight() ? 0.34 : 0.16) * o; runnerMat.opacity = 0.9 * o;
       field.rotation.z = s * 0.6; agents.rotation.z = field.rotation.z;
-      amat.opacity = isLight() ? 0.55 : 0.75; tmat.opacity = isLight() ? 0.12 : 0.1;
+      amat.opacity = isLight() ? 0.8 : 0.75; tmat.opacity = isLight() ? 0.18 : 0.1;
       if (intro) {
         intro.classList.toggle('unfold', e > 0.92);
         const lit = Math.floor(clamp((introP - 0.75) / 0.2, 0, 1) * 8.999);

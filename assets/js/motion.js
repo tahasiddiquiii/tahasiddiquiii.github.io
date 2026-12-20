@@ -217,7 +217,7 @@
       X[i] = x; Y[i] = y;
     }
     // Lines
-    const lineA = light ? 0.12 : 0.1;
+    const lineA = light ? 0.17 : 0.1; // light theme: a touch stronger so the network shows on white
     ctx.lineWidth = 1;
     for (let i = 0; i < P; i++) {
       for (let j = i + 1; j < P; j++) {
@@ -232,7 +232,7 @@
     // Nodes
     for (let i = 0; i < P; i++) {
       const p = pts[i];
-      ctx.fillStyle = 'rgba(' + (i % 5 === 0 ? col.acc : col.ink) + ',' + (light ? 0.5 : 0.55) * p.z + ')';
+      ctx.fillStyle = 'rgba(' + (i % 5 === 0 ? col.acc : col.ink) + ',' + (light ? 0.68 : 0.55) * p.z + ')';
       ctx.beginPath(); ctx.arc(X[i], Y[i], p.r * p.z, 0, 6.283); ctx.fill();
     }
     // Light trails: comets that run along the network, hopping from node to node
