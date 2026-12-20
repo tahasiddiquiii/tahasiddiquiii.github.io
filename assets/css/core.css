@@ -1,0 +1,85 @@
+/* Portfolio v6 "agent core" layer: the 3D intro, sideways scroll drift and the smooth Experience wave.
+   Remove it by deleting core.css, core.js and the lines marked "core" in index.html. */
+
+/* ---------- Intro: giant name, 3D core, eight layers ---------- */
+.intro { position: relative; height: 210vh; }
+.intro-stick {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  display: grid; place-items: center; isolation: isolate;
+}
+#core { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1s ease; }
+#core.on { opacity: 1; }
+.giant {
+  position: absolute; z-index: 0; margin: 0; pointer-events: none; user-select: none;
+  font: 400 clamp(86px, 22vw, 360px)/.84 'Anton', Impact, 'Arial Narrow', sans-serif; letter-spacing: -.005em;
+  text-transform: uppercase; text-align: center; white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) 7%, transparent);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  will-change: transform;
+}
+.giant span { display: block; }
+.giant span + span { margin-top: .02em; }
+.spec {
+  position: absolute; z-index: 2; top: 84px; left: var(--edge); right: var(--edge);
+  display: flex; justify-content: space-between; gap: 16px;
+  font: 400 12px/1.5 var(--mono); color: var(--muted);
+}
+.spec p { margin: 0; }
+.spec p + p { text-align: right; }
+.spec b { display: block; font-weight: 500; color: var(--ink); }
+.intro-copy {
+  position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: max(32px, 6vh);
+  display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap;
+  transition: opacity .4s, translate .4s;
+}
+.intro-line { margin: 0; max-width: 17ch; font-size: clamp(24px, 3vw, 40px); line-height: 1.1; letter-spacing: -.03em; font-weight: 600; }
+.intro-copy .actions { margin: 0; }
+.intro.unfold .intro-copy { opacity: 0; translate: 0 16px; pointer-events: none; }
+.layers {
+  position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: max(32px, 6vh);
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none;
+  opacity: 0; translate: 0 16px; transition: opacity .4s, translate .4s; pointer-events: none;
+}
+.intro.unfold .layers { opacity: 1; translate: none; }
+.layers li { padding: 12px 6px 0; border-top: 2px solid var(--line2); font-size: 15px; font-weight: 500; color: var(--muted); transition: color .3s, border-color .3s; }
+.layers small { display: block; font: 400 11px/1.4 var(--mono); color: var(--dim); }
+.layers li.on { color: var(--ink); border-color: var(--acc); }
+@media (max-width: 760px) {
+  .spec { top: 76px; font-size: 11px; }
+  .layers { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; }
+  .layers li { font-size: 14px; }
+  .intro-copy .actions .btn { flex: 1 1 auto; }
+}
+/* No 3D on this device: the name and copy still make a calm first screen */
+.no-core .intro { height: auto; }
+.no-core .intro-stick { position: relative; }
+.no-core .layers { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .intro { height: auto; }
+  .intro-stick { position: relative; }
+  .layers { display: none; }
+}
+
+/* ---------- Sideways drift: vertical scrolling also slides things left and right ---------- */
+[data-px] { transform: translate3d(var(--px, 0px), 0, 0); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { [data-px] { transform: none; } }
+
+/* ---------- Experience: one smooth wave draws first; each role grows in when the wave reaches it ---------- */
+.timeline.waved { padding-left: clamp(58px, 6vw, 84px); }
+.timeline.waved::before, .timeline.waved::after, .timeline.waved > li::before { display: none; }
+.tl-wave { position: absolute; z-index: 0; pointer-events: none; overflow: visible; }
+.tl-wave path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tl-wave .track { stroke: var(--line2); stroke-width: 2; }
+.tl-wave .glow { stroke: var(--acc); stroke-width: 14; opacity: .28; filter: blur(7px); }
+.tl-wave .line { stroke: var(--acc); stroke-width: 4; }
+.tl-wave .tip { fill: var(--acc); filter: drop-shadow(0 0 10px var(--acc)); }
+.tl-wave circle.node { fill: var(--bg); stroke: var(--acc); stroke-width: 3; transition: fill .35s, r .35s; }
+.tl-wave circle.node.on { fill: var(--acc); }
+.timeline.waved > li {
+  position: relative; z-index: 1; transform-origin: 0 0;
+  transform: scale(.88); opacity: .22; filter: blur(2px);
+  transition: transform .7s var(--ease), opacity .7s var(--ease), filter .7s var(--ease);
+}
+.timeline.waved > li.reached { transform: none; opacity: 1; filter: none; }
+.timeline.waved h3 { font-size: clamp(24px, 2.6vw, 34px); }
+@media (prefers-reduced-motion: reduce) { .timeline.waved > li { transform: none; opacity: 1; filter: none; } }
