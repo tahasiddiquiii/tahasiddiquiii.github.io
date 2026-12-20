@@ -217,7 +217,7 @@
 :root[data-theme="light"][data-accent="mono"] { --hi: #111315; --hi-rgb: 17, 19, 21; --hi-ink: #ffffff; }
 
 /* 1. Light and shade: a fine dot grid on warm paper, and a soft accent glow at the top of each section */
-:root[data-theme="light"] html {
+html[data-theme="light"] {
   background:
     radial-gradient(circle at 1px 1px, rgba(16, 24, 40, .07) 1px, transparent 1.4px) 0 0 / 26px 26px,
     var(--bg);
