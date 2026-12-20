@@ -7,7 +7,8 @@
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   display: grid; place-items: center; isolation: isolate;
 }
-#core { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1s ease; }
+/* One 3D scene sits behind the whole page (above the stars); the camera flies through it as you scroll */
+#core { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
 #core.on { opacity: 1; }
 .giant {
   position: absolute; z-index: 0; margin: 0; pointer-events: none; user-select: none;
@@ -63,6 +64,61 @@
 /* ---------- Sideways drift: vertical scrolling also slides things left and right ---------- */
 [data-px] { transform: translate3d(var(--px, 0px), 0, 0); will-change: transform; }
 @media (prefers-reduced-motion: reduce) { [data-px] { transform: none; } }
+
+/* ---------- Journey: the page reads as one run of an AI agent ---------- */
+.journey {
+  position: fixed; z-index: 15; left: 18px; top: 50%; translate: 0 -50%;
+  display: grid; gap: 10px; margin: 0; padding: 0; list-style: none;
+}
+.journey a { display: flex; align-items: center; gap: 10px; min-height: 22px; text-decoration: none; color: var(--dim); font: 500 11px/1 var(--mono); }
+.journey a i { width: 8px; height: 8px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; transition: background .3s, transform .3s, box-shadow .3s; }
+.journey a span { opacity: 0; translate: -6px 0; transition: opacity .3s, translate .3s; white-space: nowrap; background: var(--head-bg); padding: 3px 6px; border-radius: 6px; }
+.journey a.done { color: var(--muted); }
+.journey a.done i { background: currentColor; }
+.journey a.on { color: var(--acc); }
+.journey a.on i { background: var(--acc); transform: scale(1.35); box-shadow: 0 0 0 4px var(--acc-soft), 0 0 14px var(--acc); }
+.journey:hover a span, .journey a:focus-visible span { opacity: 1; translate: none; }
+.journey-pill { display: none; }
+@media (max-width: 1100px) {
+  .journey { display: none; }
+  .journey-pill {
+    display: flex; align-items: center; gap: 8px; position: fixed; z-index: 15; left: 50%; translate: -50% 0;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px);
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--acc-line); background: var(--head-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font: 500 11.5px/1.2 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: opacity .3s;
+  }
+  .journey-pill b { color: var(--acc); font-weight: 500; }
+  .journey-pill i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc); animation: corePulse 1.6s ease-in-out infinite; }
+}
+@keyframes corePulse { 50% { opacity: .35; } }
+/* Each section opens with the agent's step, typed in as you arrive */
+.boot { margin: 0 0 12px; font: 500 12.5px/1.4 var(--mono); color: var(--acc); min-height: 1.4em; }
+.boot .cur { display: inline-block; width: .55em; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--acc); animation: corePulse 1s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .journey-pill i, .boot .cur { animation: none; } }
+
+/* ---------- Accent themes (the preview has a picker; the chosen one becomes the default) ---------- */
+:root[data-accent="ice"] { --acc: #8fd0ff; --acc-hover: #b8e2ff; --acc-soft: rgba(143,208,255,.13); --acc-line: rgba(143,208,255,.38); --glow: rgba(143,208,255,.1); --contact-glow: rgba(143,208,255,.1); }
+:root[data-accent="ember"] { --acc: #ff7a3d; --acc-hover: #ff9a68; --acc-soft: rgba(255,122,61,.13); --acc-line: rgba(255,122,61,.38); --glow: rgba(255,122,61,.1); --contact-glow: rgba(255,122,61,.1); }
+:root[data-accent="violet"] { --acc: #b49bff; --acc-hover: #cbbaff; --acc-soft: rgba(180,155,255,.14); --acc-line: rgba(180,155,255,.4); --glow: rgba(180,155,255,.1); --contact-glow: rgba(180,155,255,.1); }
+:root[data-accent="mono"] { --acc: #f2f2f0; --acc-hover: #ffffff; --acc-soft: rgba(242,242,240,.1); --acc-line: rgba(242,242,240,.32); --glow: rgba(242,242,240,.07); --contact-glow: rgba(242,242,240,.07); }
+:root[data-theme="light"][data-accent="ice"] { --acc: #0b5cad; --acc-hover: #094c8f; --acc-soft: rgba(11,92,173,.1); --acc-line: rgba(11,92,173,.35); --glow: rgba(11,92,173,.07); }
+:root[data-theme="light"][data-accent="ember"] { --acc: #b4410f; --acc-hover: #94350c; --acc-soft: rgba(180,65,15,.1); --acc-line: rgba(180,65,15,.35); --glow: rgba(180,65,15,.07); }
+:root[data-theme="light"][data-accent="violet"] { --acc: #5b3cc4; --acc-hover: #4a30a3; --acc-soft: rgba(91,60,196,.1); --acc-line: rgba(91,60,196,.35); --glow: rgba(91,60,196,.07); }
+:root[data-theme="light"][data-accent="mono"] { --acc: #111315; --acc-hover: #000; --acc-soft: rgba(17,19,21,.08); --acc-line: rgba(17,19,21,.3); --glow: rgba(17,19,21,.05); }
+:root[data-accent="mono"]:not([data-theme="light"]) { --acc-ink: #0b0c0e; }
+:root[data-accent] .orb { --orb: var(--acc-soft); }
+:root[data-accent] .aura i:first-child { --a: var(--acc-soft); }
+.theme-pick {
+  position: fixed; z-index: 40; right: 14px; bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px;
+  background: var(--pal-bg); border: 1px solid var(--line2); box-shadow: var(--pal-shadow);
+  font: 500 11px/1 var(--mono); color: var(--muted);
+}
+.theme-pick button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.theme-pick button[aria-pressed="true"] { border-color: var(--ink); }
+@media (min-width: 1101px) { .theme-pick { bottom: 18px; } }
 
 /* ---------- Experience: one smooth wave draws first; each role grows in when the wave reaches it ---------- */
 .timeline.waved { padding-left: clamp(58px, 6vw, 84px); }

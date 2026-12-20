@@ -13,6 +13,8 @@
   // Pinned sideways rides (Selected work, Experience) are switched off: every section scrolls the normal way,
   // so recruiters can skim. Set to true to bring the rides back.
   const RIDES = false;
+  // The Experience ride (vertical scroll slides the roles sideways along the wave) is on.
+  const EXP_RIDE = true;
   if (!still()) root.classList.add('motion');
   // Touch screens get the same scroll rides as a desktop, tuned for swipes
   if (!fine) root.classList.add('touch-rides');
@@ -433,7 +435,7 @@
   const ptr = { on: false, x: 0, y: 0, li: null, nx: 0, ny: 0 };
   const tilt = [];
   let ends = [];
-  if (RIDES && expGrid && tl && roles.length > 1 && !still()) {
+  if (EXP_RIDE && expGrid && tl && roles.length > 1 && !still()) {
     view = document.createElement('div');
     view.className = 'exp-view';
     tl.before(view);
