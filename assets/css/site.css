@@ -679,9 +679,7 @@ html:not(.js) .cards { scrollbar-width: thin; }
   display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--acc-line); background: var(--acc-soft);
   font: 500 12px/1.2 var(--mono); color: var(--ink);
 }
-.flow { gap: 6px 22px; }
-.flow b + b { position: relative; }
-.flow b + b::before { content: "→"; position: absolute; left: -17px; top: 50%; transform: translateY(-52%); color: var(--acc); font-size: 13px; }
+.flow b + b::before { content: "→"; margin-right: 7px; color: var(--acc); }
 .cs { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
 .cs > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
 .cs dt { font: 500 12px/1.6 var(--mono); color: var(--acc); text-transform: uppercase; letter-spacing: .04em; }
@@ -701,3 +699,17 @@ html:not(.js) .cards { scrollbar-width: thin; }
 .all-tools summary::after { content: "+"; font: 500 16px/1 var(--mono); color: var(--acc); transition: transform .3s; }
 .all-tools[open] summary::after { transform: rotate(45deg); }
 .all-tools .groups { margin-top: 12px; }
+/* Five cases fill the rows evenly: three across then two wider ones on big screens, two across with a full-width last one on tablets */
+@media (min-width: 1100px) {
+  .cases { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .case { grid-column: span 2; }
+  .case:nth-child(n+4) { grid-column: span 3; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) { .cases { grid-template-columns: minmax(0, 1fr); } }
+/* Narrow phones: logo only and an icon-only search, so the header never wraps */
+.brand > span:last-child { white-space: nowrap; }
+@media (max-width: 560px) { .brand > span:last-child { display: none; } .kbtn .klabel { display: none; } .kbtn { padding: 0 12px; } }
