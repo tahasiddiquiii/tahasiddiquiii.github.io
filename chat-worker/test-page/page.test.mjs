@@ -339,17 +339,30 @@ const U = (state, pct = 80, extra = {}) => ({ state, percentLeft: pct, ...extra 
   ok(opened === 0, 'header: Ctrl+K and Cmd+K do nothing');
   p.$('#open-palette').click();
   ok(opened === 1, 'header: the search button still opens the search');
-  // One theme control: the header switch. No Dark/Light résumé switch, one résumé button in the hero area (header) and one in contact.
-  ok(!p.w.document.querySelector('.seg, [role="radiogroup"]'), 'one control: no Dark/Light résumé switch left on the page');
+  // One theme control: the header Theme button opens a panel with mode, accent and the matching résumé.
+  ok(!p.w.document.querySelector('.seg, [role="radiogroup"]'), 'one control: no separate Dark/Light résumé switch left on the page');
   ok(!p.w.document.querySelector('#top .hero-copy a[download]'), 'one control: the hero has no second résumé button (the header has it)');
   ok(p.w.document.querySelectorAll('#contact a[download]').length === 1, 'one control: contact keeps one résumé button');
+  const panel = p.$('#theme-panel');
+  ok(panel && panel.hidden, 'themes: the theme panel starts closed');
+  p.$('#theme-toggle').click();
+  ok(!panel.hidden && p.$('#theme-toggle').getAttribute('aria-expanded') === 'true', 'themes: the header Theme button opens the panel');
+  const dls = () => [...p.w.document.querySelectorAll('a[download][href^="documents/"]')];
   const other = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  p.$('#theme-toggle').click();
-  ok(root.getAttribute('data-theme') === other, 'theme switch: switches the site theme to ' + other);
-  ok([...p.w.document.querySelectorAll('a[download][href^="documents/"]')].every((a) => a.getAttribute('href').endsWith('_Light.pdf')), 'one résumé: every résumé download is the light PDF whatever the theme (' + other + ')');
-  p.$('#theme-toggle').click();
-  ok([...p.w.document.querySelectorAll('a[download][href^="documents/"]')].every((a) => a.getAttribute('href').endsWith('_Light.pdf')), 'one résumé: still the light PDF after switching back');
-  ok(p.$('#contact .dl-label').textContent === 'Download résumé (PDF)', 'one résumé: the contact button says Download résumé (PDF)');
+  p.$('#theme-panel .tp-modes button[data-mode="' + other + '"]').click();
+  ok(root.getAttribute('data-theme') === other, 'themes: the mode buttons switch the site theme to ' + other);
+  const M = other === 'light' ? 'Light' : 'Dark';
+  ok(dls().every((a) => a.getAttribute('href') === 'documents/resume/Taha_Siddiqui_Resume_Lime_' + M + '.pdf'), 'themed résumé: every download is the Lime ' + M + ' PDF');
+  p.$('#theme-panel .tp-accents button[data-k="violet"]').click();
+  ok(root.getAttribute('data-accent') === 'violet', 'themes: picking Violet sets the accent');
+  ok(dls().every((a) => a.getAttribute('href') === 'documents/resume/Taha_Siddiqui_Resume_Violet_' + M + '.pdf' && a.getAttribute('download') === 'Taha_Siddiqui_Resume_Violet_' + M + '.pdf'), 'themed résumé: every download follows the accent (Violet ' + M + ')');
+  ok(p.$('#contact .dl-label').textContent === 'Download résumé · Violet · ' + M + ' (PDF)', 'themed résumé: the contact button names the theme');
+  ok(p.$('#theme-panel .tp-r-name').textContent === 'Violet · ' + M && p.$('#theme-panel .tp-thumb').getAttribute('src') === 'images/resume/violet-' + other + '.jpg', 'themed résumé: the panel shows the matching résumé preview');
+  ok(/Violet/.test(p.$('.nav-resume').getAttribute('aria-label')), 'themed résumé: the header button says which theme it downloads');
+  p.$('#theme-panel .tp-accents button[data-k="lime"]').click();
+  ok(!root.hasAttribute('data-accent'), 'themes: Lime is the default accent');
+  p.w.document.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  ok(panel.hidden, 'themes: Escape closes the panel');
 }
 
 {

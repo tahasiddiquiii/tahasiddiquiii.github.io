@@ -73,8 +73,16 @@
     h1.append(sr, kin);
   }
   const letters = $$('.hero h1 .kin .ch');
-  // Once a letter has landed, drop its intro animation so scrolling can move and fade it
+  // Once a letter has landed, drop its intro animation
   letters.forEach((l) => l.addEventListener('animationend', () => { l.style.animation = 'none'; }, { once: true }));
+  // The letters drop in when the name comes into view (the intro sits above it), not on page load
+  const heroEl = $('.hero');
+  if (heroEl) {
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { heroEl.classList.add('named'); io.disconnect(); } }), { threshold: 0.25 });
+      io.observe(heroEl);
+    } else heroEl.classList.add('named');
+  }
 
   // Section titles: wrap each word so it can rise out of a mask
   const titles = $$('.head h2, .contact h2');
@@ -727,15 +735,7 @@
       }
       d.set = true;
     }
-    // Hero letters peel apart as you scroll past the name
-    const hp = clamp(y / (heroH * 0.75), 0, 1);
-    if (letters.length && hp < 1.01) {
-      letters.forEach((l, i) => {
-        const wave = Math.sin(i * 1.7) * 0.5 + 0.5;
-        l.style.translate = '0 ' + (-hp * (30 + wave * 70)).toFixed(1) + 'px';
-        l.style.opacity = (1 - hp * (0.5 + wave * 0.5)).toFixed(3);
-      });
-    }
+    // The name stays whole and readable: no letter peel (the hero block drifts as one piece instead)
     // Big type bands slide sideways as they cross the screen
     for (const b of bands) {
       const prog = clamp((y + vh - b.top) / (vh + b.h), -0.1, 1.1);

@@ -49,7 +49,7 @@ const add = (cite, title, body) => {
 
 // Hero, without the demo console (its text is the scripted agent, not the profile).
 // The short phone intro repeats the long one, so it is left out; the text stops at the hero buttons.
-add('resume', 'About Taha', text(drop(byId(html, 'top'), 'console')).replace(/ 4\+ years in Python, FastAPI, React and AWS\. I trace problems.*$/, '').replace(/ (?:Dark Light Download|Email me|See selected work).*$/, ''));
+add('resume', 'About Taha', text(drop(byId(html, 'top'), 'console')).replace(/ 4\+ years as an AI engineer: LLMs, RAG and agents.*$/, '').replace(/ (?:Dark Light Download|Email me|See selected work).*$/, ''));
 add('exp', 'Numbers', text(byId(html, 'proof')));
 add('pipeline', 'Every layer of an agent', text(drop(byId(html, 'pipeline'), 'trace')));
 add('process', 'How Taha works an issue', text(byId(html, 'process')));

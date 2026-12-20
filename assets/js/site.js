@@ -8,14 +8,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const motionQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => motionQ.matches;
-  const RESUME_LIGHT = 'documents/Taha_Siddiqui_Resume_FDE_Light.pdf';
-  // One résumé for everyone: the light PDF prints well and reads cleanly in applicant tracking systems
-  const resume = () => RESUME_LIGHT;
-  const syncResume = () => {
-    $$('a[href^="documents/Taha_Siddiqui_Resume_FDE"]').forEach((a) => a.setAttribute('href', RESUME_LIGHT));
-    $$('.dl-label').forEach((n) => { n.textContent = 'Download résumé (PDF)'; });
-    $$('.nav-resume').forEach((n) => n.setAttribute('aria-label', 'Download résumé (PDF)'));
-  };
+  const RESUME_LIGHT = 'documents/resume/Taha_Siddiqui_Resume_Lime_Light.pdf';
   const mailLink = $('.mail a[href^="mailto:"]');
   const EMAIL = mailLink ? mailLink.textContent.trim() : '';
   const root = document.documentElement;
@@ -27,17 +20,87 @@
   const themeMeta = $('meta[name="theme-color"]');
   const osLight = window.matchMedia('(prefers-color-scheme: light)');
   const currentTheme = () => (root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+  /* ---------- Themes: dark or light, five accents, and a résumé PDF that matches each one ----------
+     Every résumé has the same text (only the colours change), so each one reads the same in hiring software. */
+  const ACCENTS = [['lime', 'Lime', '#c5f23d', '#4d7c0f'], ['ice', 'Ice', '#8fd0ff', '#0b5cad'], ['ember', 'Ember', '#ff7a3d', '#b4410f'], ['violet', 'Violet', '#b49bff', '#5b3cc4'], ['mono', 'Mono', '#f2f2f0', '#111315']];
+  const accentKey = () => { const k = root.getAttribute('data-accent'); return ACCENTS.some((x) => x[0] === k) ? k : 'lime'; };
+  const accentName = () => ACCENTS.find((x) => x[0] === accentKey())[1];
+  const modeName = () => (currentTheme() === 'light' ? 'Light' : 'Dark');
+  const themeLabel = () => accentName() + ' · ' + modeName();
+  const resumeFile = () => 'Taha_Siddiqui_Resume_' + accentName() + '_' + modeName() + '.pdf';
+  const resume = () => 'documents/resume/' + resumeFile();
+  const syncResume = () => {
+    const href = resume(); const file = resumeFile(); const label = themeLabel();
+    const spoken = 'Download résumé, ' + accentName() + ' ' + modeName().toLowerCase() + ' theme (PDF)';
+    $$('a[download][href^="documents/"]').forEach((a) => { a.setAttribute('href', href); a.setAttribute('download', file); });
+    $$('.dl-label').forEach((n) => { n.textContent = 'Download résumé · ' + label + ' (PDF)'; });
+    $$('.nav-resume').forEach((n) => { n.setAttribute('aria-label', spoken); n.setAttribute('title', 'Résumé in your theme: ' + label); });
+    $$('.tp-r-name').forEach((n) => { n.textContent = label; });
+    $$('.tp-thumb').forEach((im) => { im.src = 'images/resume/' + accentKey() + '-' + currentTheme() + '.jpg'; im.alt = 'Preview of the résumé in ' + accentName() + ', ' + modeName().toLowerCase() + ' theme'; });
+    $$('.tp-modes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === currentTheme())));
+    $$('.tp-accents button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === accentKey())));
+  };
   const applyTheme = (t, save) => {
     if (save && !still()) { root.classList.add('theme-fade'); setTimeout(() => root.classList.remove('theme-fade'), 350); }
     root.setAttribute('data-theme', t);
     if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#f6f7f4' : '#0b0c0e');
-    if (themeBtn) themeBtn.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    if (themeBtn) themeBtn.setAttribute('aria-label', 'Theme: ' + accentName() + ', ' + (t === 'light' ? 'light' : 'dark') + '. Change theme');
     syncResume();
     if (save) { try { localStorage.setItem('theme', t); } catch (e) { /* private mode */ } }
   };
   const toggleTheme = () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+  const applyAccent = (k, save) => {
+    if (k === 'lime') root.removeAttribute('data-accent'); else root.setAttribute('data-accent', k);
+    if (save) { try { localStorage.setItem('accent', k); } catch (e) { /* private mode */ } }
+    applyTheme(currentTheme(), false); // re-setting the theme repaints the stars, trail and 3D scene in the new colour
+  };
   applyTheme(currentTheme(), false);
-  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+  // The theme panel: mode, accent and the matching résumé in one place
+  const panel = $('#theme-panel');
+  const dropHint = () => { const hint = $('.theme-hint'); if (hint) hint.hidden = true; };
+  const openPanel = (open) => {
+    if (!panel || !themeBtn) return;
+    panel.hidden = !open;
+    themeBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      try { localStorage.setItem('theme-hint', 'seen'); } catch (e) { /* private mode */ }
+      dropHint();
+      const first = $('.tp-accents button[aria-pressed="true"]', panel) || $('button', panel);
+      if (first) first.focus();
+    }
+  };
+  if (themeBtn) themeBtn.addEventListener('click', (e) => { e.stopPropagation(); if (panel) openPanel(panel.hidden); else toggleTheme(); });
+  if (panel) {
+    $$('.tp-modes button', panel).forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.mode, true)));
+    $$('.tp-accents button', panel).forEach((b) => b.addEventListener('click', () => applyAccent(b.dataset.k, true)));
+    $$('.tp-close', panel).forEach((b) => b.addEventListener('click', () => { openPanel(false); themeBtn.focus(); }));
+    panel.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => { if (!panel.hidden) openPanel(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { openPanel(false); themeBtn.focus(); } });
+  }
+  // A first-visit hint so people find the themes (shown once, then never again)
+  if (themeBtn && panel) {
+    let seen = 'seen';
+    try { seen = localStorage.getItem('theme-hint'); } catch (e) { /* private mode */ }
+    if (!seen) {
+      setTimeout(() => {
+        if (!panel.hidden || $('.theme-hint')) return;
+        const tip = document.createElement('p');
+        tip.className = 'theme-hint'; tip.setAttribute('role', 'status');
+        tip.textContent = 'Try a theme. Your résumé download matches it.';
+        document.body.appendChild(tip);
+        try { localStorage.setItem('theme-hint', 'seen'); } catch (e) { /* private mode */ }
+        setTimeout(dropHint, 7000);
+      }, 2600);
+    }
+  }
+  // Say which résumé is downloading, so the theme match is clear
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[download][href^="documents/resume/"]');
+    if (a && typeof toast === 'function') toast('Downloading your ' + themeLabel() + ' résumé');
+  });
   osLight.addEventListener('change', (e) => {
     let saved = null;
     try { saved = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
@@ -112,7 +175,7 @@
     intro: {
       q: 'Who is Taha and what does he do?',
       tools: [['source: résumé · role, stack', 'prewritten']],
-      p: 'Taha is a Forward Deployed Engineer with 4+ years in Python, FastAPI, React and AWS. He builds and supports LLM, RAG and multi-agent apps in production, including in healthcare.',
+      p: 'Taha is an AI engineer and Forward Deployed Engineer with 4+ years building LLM, RAG and multi-agent apps with Python, FastAPI, React and AWS. He builds and supports them in production, including in healthcare.',
       cites: ['stockwiz', 'rpa', 'resume'],
     },
     debug: {

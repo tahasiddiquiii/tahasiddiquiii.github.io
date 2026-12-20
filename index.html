@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Taha Siddiqui — Forward Deployed Engineer · AI/ML</title>
-  <meta name="description" content="Taha Siddiqui builds, debugs and ships LLM, RAG and multi-agent applications in production. Forward Deployed Engineer with 4+ years in Python, FastAPI, React and AWS, including healthcare AI.">
+  <meta name="description" content="Taha Siddiqui builds, debugs and ships LLM, RAG and multi-agent applications in production. AI engineer and Forward Deployed Engineer with 4+ years building LLM, RAG and agent systems in Python, FastAPI, React and AWS, including healthcare AI.">
   <link rel="canonical" href="https://tahasiddiquiii.github.io/">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0b0c0e">
@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/motion.css"><!-- motion -->
   <link rel="stylesheet" href="assets/css/core.css"><!-- core -->
-  <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})()</script>
+  <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t);try{var a=localStorage.getItem('accent');if(/^(ice|ember|violet|mono)$/.test(a))d.setAttribute('data-accent',a)}catch(e){}})()</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Taha Siddiqui","jobTitle":"Forward Deployed Engineer","description":"Forward Deployed Engineer and AI/ML Engineer building LLM, RAG and agent applications in production.","url":"https://tahasiddiquiii.github.io/","email":"mailto:siddiquitaha72@gmail.com","image":"https://tahasiddiquiii.github.io/images/taha-portrait.jpg","address":{"@type":"PostalAddress","addressCountry":"IN"},"worksFor":{"@type":"Organization","name":"StockWiz Technologies LLP"},"alumniOf":{"@type":"CollegeOrUniversity","name":"SAGE University"},"knowsAbout":["Python","FastAPI","React","AWS","LLMs","RAG","LangChain","LangGraph","AI agents","Multi-agent systems"],"sameAs":["https://www.linkedin.com/in/taha-siddiqui-7759501a4/","https://github.com/tahasiddiquiii"]}
   </script>
@@ -57,13 +57,36 @@
         <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13.5 13.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="klabel">Search</span>
       </button>
-      <button type="button" class="ibtn theme needs-js" id="theme-toggle" aria-label="Switch to light theme">
+      <button type="button" class="ibtn theme needs-js" id="theme-toggle" aria-label="Change theme" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-panel"><i class="swatch" aria-hidden="true"></i>
         <svg class="moon" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <svg class="sun" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
-      <a class="btn btn-acc btn-sm nav-resume" href="documents/Taha_Siddiqui_Resume_FDE_Light.pdf" download>Résumé <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-acc btn-sm nav-resume" href="documents/resume/Taha_Siddiqui_Resume_Lime_Light.pdf" download="Taha_Siddiqui_Resume_Lime_Light.pdf">Résumé <span aria-hidden="true">↓</span></a>
     </nav>
   </header>
+
+  <div class="theme-panel needs-js" id="theme-panel" role="dialog" aria-labelledby="tp-title" hidden>
+    <div class="tp-head"><p id="tp-title">Theme</p><button type="button" class="ibtn tp-close" aria-label="Close theme settings"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <p class="tp-label">Mode</p>
+    <div class="tp-modes"><button type="button" data-mode="dark" aria-pressed="false">Dark</button><button type="button" data-mode="light" aria-pressed="false">Light</button></div>
+    <p class="tp-label">Accent</p>
+    <div class="tp-accents">
+      <button type="button" data-k="lime" aria-pressed="false"><i style="--sw:#c5f23d;--sw-l:#4d7c0f"></i>Lime</button>
+      <button type="button" data-k="ice" aria-pressed="false"><i style="--sw:#8fd0ff;--sw-l:#0b5cad"></i>Ice</button>
+      <button type="button" data-k="ember" aria-pressed="false"><i style="--sw:#ff7a3d;--sw-l:#b4410f"></i>Ember</button>
+      <button type="button" data-k="violet" aria-pressed="false"><i style="--sw:#b49bff;--sw-l:#5b3cc4"></i>Violet</button>
+      <button type="button" data-k="mono" aria-pressed="false"><i style="--sw:#f2f2f0;--sw-l:#111315"></i>Mono</button>
+    </div>
+    <div class="tp-resume">
+      <img class="tp-thumb" src="images/resume/lime-light.jpg" alt="Preview of the résumé in Lime, light theme" width="420" height="594" loading="lazy" decoding="async">
+      <div class="tp-r-copy">
+        <p class="tp-r-title">Your résumé matches this theme</p>
+        <p class="tp-r-name">Lime · Light</p>
+        <a class="btn btn-acc btn-sm" href="documents/resume/Taha_Siddiqui_Resume_Lime_Light.pdf" download="Taha_Siddiqui_Resume_Lime_Light.pdf">Download this résumé (PDF) <span aria-hidden="true">↓</span></a>
+        <p class="tp-note">Same content in every theme. Light prints best.</p>
+      </div>
+    </div>
+  </div>
 
   <main id="main">
     <!-- INTRO: the agent core in front of the name; scrolling unfolds it into the eight layers of an agent -->
@@ -72,7 +95,6 @@
         <p class="giant" aria-hidden="true" data-px="-0.45"><span>Taha</span><span>Siddiqui</span></p>
         <div class="spec" aria-hidden="true">
           <p><b>AI/ML Engineer · FDE</b>India · open to roles</p>
-          <p><b>4+ years · 5,000+ orders/s</b>RAG · agents · production</p>
         </div>
         <div class="intro-copy">
           <p class="intro-line">I build AI agents and keep them working in production.</p>
@@ -93,13 +115,15 @@
       <i class="orb" aria-hidden="true" data-speed="-0.35" style="--s:560px;left:-14%;top:-18%"></i>
       <i class="orb teal" aria-hidden="true" data-speed="-0.2" style="--s:480px;right:-10%;bottom:-20%"></i>
       <div class="hero-copy" data-speed="-0.08" data-wide-only>
-        <p class="status"><span class="live" aria-hidden="true"></span>Open to AI Engineer and FDE roles</p>
-        <p class="eyebrow">Forward Deployed Engineer · AI/ML Engineer · India</p>
-        <h1 id="name">Taha Siddiqui</h1>
+        <div class="name-block">
+          <p class="status"><span class="live" aria-hidden="true"></span>Open to AI Engineer and FDE roles</p>
+          <h1 id="name">Taha Siddiqui</h1>
+          <p class="roles"><span>AI/ML Engineer</span><span>Forward Deployed Engineer</span><span>India</span></p>
+        </div>
         <p class="typer needs-js"><span class="sr">I build RAG pipelines, ship multi-agent systems and debug LLM apps in production.</span><span class="prompt" aria-hidden="true">&gt;</span><span class="tw" aria-hidden="true" data-phrases="building RAG pipelines|shipping multi-agent systems|debugging LLMs in production|tracing bugs from UI to logs|forward deployed, end to end"></span><span class="caret" aria-hidden="true"></span></p>
         <p class="lede">I keep AI products working for the people who use them.</p>
-        <p class="pitch pitch-long">I’m a software engineer with 4+ years in Python, FastAPI, React and AWS. When something breaks, I trace it from the UI through the API and database to the logs, make a focused fix, test it and see it through release. I’ve built the LLM, RAG and agent features I now support, including healthcare assistants, so I know where to look when an answer comes back wrong.</p>
-        <p class="pitch pitch-short">4+ years in Python, FastAPI, React and AWS. I trace problems from the UI to the logs, fix them and see them through release.</p>
+        <p class="pitch pitch-long">I’m an AI engineer with 4+ years building LLM, RAG and multi-agent systems in Python, FastAPI, React and AWS. When something breaks, I trace it from the UI through the API and database to the logs, make a focused fix, test it and see it through release. I’ve built the LLM, RAG and agent features I now support, including healthcare assistants, so I know where to look when an answer comes back wrong.</p>
+        <p class="pitch pitch-short">4+ years as an AI engineer: LLMs, RAG and agents, built with Python, FastAPI, React and AWS. I trace problems from the UI to the logs, fix them and see them through release.</p>
         <div class="actions">
           <a class="btn btn-acc mag" href="mailto:siddiquitaha72@gmail.com">Email me <span aria-hidden="true">↗</span></a>
           <a class="btn mag" href="#work">See selected work <span aria-hidden="true">→</span></a>
@@ -118,8 +142,8 @@
           <li class="msg user"><p>Who is Taha and what does he do?</p></li>
           <li class="msg agent">
             <div class="tool done"><code>▸ source: résumé · role, stack</code><span class="meta">prewritten</span></div>
-            <p class="ans">Taha is a Forward Deployed Engineer with 4+ years in Python, FastAPI, React and AWS. He builds and supports LLM, RAG and multi-agent apps in production, including in healthcare.</p>
-            <p class="cites"><a href="#stockwiz">StockWiz</a><a href="#rpa">RPA Technologies</a><a href="documents/Taha_Siddiqui_Resume_FDE_Light.pdf" download>Résumé PDF</a></p>
+            <p class="ans">Taha is an AI engineer and Forward Deployed Engineer with 4+ years building LLM, RAG and multi-agent apps with Python, FastAPI, React and AWS. He builds and supports them in production, including in healthcare.</p>
+            <p class="cites"><a href="#stockwiz">StockWiz</a><a href="#rpa">RPA Technologies</a><a href="documents/resume/Taha_Siddiqui_Resume_Lime_Light.pdf" download="Taha_Siddiqui_Resume_Lime_Light.pdf">Résumé PDF</a></p>
           </li>
         </ol>
 
@@ -456,7 +480,7 @@
           <p>Email is the fastest way to reach me.</p>
           <p class="mail"><a href="mailto:siddiquitaha72@gmail.com">siddiquitaha72@gmail.com</a><button type="button" class="btn btn-sm needs-js" id="copy">Copy</button></p>
           <p class="cta-row">
-            <a class="btn btn-acc mag" href="documents/Taha_Siddiqui_Resume_FDE_Light.pdf" download><span class="dl-label">Download résumé (PDF)</span> <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-acc mag" href="documents/resume/Taha_Siddiqui_Resume_Lime_Light.pdf" download="Taha_Siddiqui_Resume_Lime_Light.pdf"><span class="dl-label">Download résumé (PDF)</span> <span aria-hidden="true">↓</span></a>
             <a class="btn mag" href="https://www.linkedin.com/in/taha-siddiqui-7759501a4/">LinkedIn <span aria-hidden="true">↗</span></a>
             <a class="btn mag" href="https://github.com/tahasiddiquiii">GitHub <span aria-hidden="true">↗</span></a>
           </p>

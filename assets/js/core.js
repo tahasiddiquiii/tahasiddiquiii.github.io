@@ -341,23 +341,7 @@
     };
   }
 
-  /* ---------- 5. Accent themes (picker shown in the preview only) ---------- */
-  const ACCENTS = [['', 'Lime', '#c5f23d'], ['ice', 'Ice', '#8fd0ff'], ['ember', 'Ember', '#ff7a3d'], ['violet', 'Violet', '#b49bff'], ['mono', 'Mono', '#f2f2f0']];
-  if (root.hasAttribute('data-preview-themes')) {
-    const box = document.createElement('div');
-    box.className = 'theme-pick'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Accent colour');
-    box.innerHTML = '<span>Accent</span>' + ACCENTS.map(([k, n, c]) => '<button type="button" data-k="' + k + '" aria-label="' + n + '" title="' + n + '" style="background:' + c + '"></button>').join('');
-    document.body.append(box);
-    const mark = () => $$('button', box).forEach((b) => b.setAttribute('aria-pressed', String((root.getAttribute('data-accent') || '') === b.dataset.k)));
-    $$('button', box).forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.k) root.setAttribute('data-accent', b.dataset.k); else root.removeAttribute('data-accent');
-      try { localStorage.setItem('accent-preview', b.dataset.k); } catch (e) { /* storage off */ }
-      root.setAttribute('data-theme', root.getAttribute('data-theme')); // repaints the stars and trail in the new colour
-      mark();
-    }));
-    try { const k = localStorage.getItem('accent-preview'); if (k) root.setAttribute('data-accent', k); } catch (e) { /* storage off */ }
-    mark();
-  }
+  /* ---------- 5. Accent themes: the theme panel lives in site.js; this scene repaints on data-accent ---------- */
 
   /* ---------- Scroll loop ---------- */
   let ticking = false, lastY = window.scrollY;
