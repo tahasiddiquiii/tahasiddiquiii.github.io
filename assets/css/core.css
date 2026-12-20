@@ -254,11 +254,11 @@ html[data-theme="light"] {
 :root[data-theme="light"] .glow:not(.console),
 :root[data-theme="light"] .case, :root[data-theme="light"] .contact-card {
   background: #ffffff; border-color: rgba(16, 24, 40, .07); box-shadow: var(--card-shadow);
-  transition: scale .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
+  transition: translate .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
 }
 @media (hover: hover) {
   :root[data-theme="light"] .glow:not(.console):hover,
-  :root[data-theme="light"] .case:hover { scale: 1.015; box-shadow: var(--card-shadow-up); border-color: rgba(var(--hi-rgb), .8); }
+  :root[data-theme="light"] .case:hover { translate: 0 -4px; box-shadow: var(--card-shadow-up); border-color: rgba(var(--hi-rgb), .8); }
 }
 
 /* 5. A dark spotlight for the chat box, even in light mode (Experience stays light, like the rest of the page) */

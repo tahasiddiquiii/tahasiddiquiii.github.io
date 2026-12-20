@@ -75,10 +75,10 @@
   if (panel) {
     $$('.tp-modes button', panel).forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.mode, true)));
     $$('.tp-accents button', panel).forEach((b) => b.addEventListener('click', () => applyAccent(b.dataset.k, true)));
-    $$('.tp-close', panel).forEach((b) => b.addEventListener('click', () => { openPanel(false); themeBtn.focus(); }));
+    $$('.tp-close', panel).forEach((b) => b.addEventListener('click', () => { openPanel(false); themeBtn.focus({ preventScroll: true }); }));
     panel.addEventListener('click', (e) => e.stopPropagation());
     document.addEventListener('click', () => { if (!panel.hidden) openPanel(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { openPanel(false); themeBtn.focus(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { openPanel(false); themeBtn.focus({ preventScroll: true }); } });
   }
   // A first-visit hint so people find the themes (shown once, then never again)
   if (themeBtn && panel) {
