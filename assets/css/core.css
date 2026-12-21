@@ -1,10 +1,10 @@
 /* Portfolio v6 "agent core" layer: the 3D intro, sideways scroll drift and the smooth Experience wave.
    Remove it by deleting core.css, core.js and the lines marked "core" in index.html. */
 
-/* ---------- Intro: giant name, 3D core, eight layers ---------- */
+/* ---------- Intro: 3D core that turns into the name and back ---------- */
 .intro { position: relative; height: 210vh; }
-/* With the 3D name morph on: a longer intro (globe, name, globe, layers); the flat name behind the globe is hidden */
-.core-name .intro { height: 400vh; }
+/* With the 3D name morph on: a longer intro (globe, name, globe); the flat name behind the globe is hidden */
+.core-name .intro { height: 330vh; }
 .core-name .giant { display: none; }
 .intro.named .spec { opacity: .35; }
 .spec { transition: opacity .4s; }
@@ -40,30 +40,16 @@
 }
 .intro-line { margin: 0; max-width: 17ch; font-size: clamp(24px, 3vw, 40px); line-height: 1.1; letter-spacing: -.03em; font-weight: 600; }
 .intro-copy .actions { margin: 0; }
-.intro.unfold .intro-copy { opacity: 0; translate: 0 16px; pointer-events: none; }
-.layers {
-  position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: max(32px, 6vh);
-  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none;
-  opacity: 0; translate: 0 16px; transition: opacity .4s, translate .4s; pointer-events: none;
-}
-.intro.unfold .layers { opacity: 1; translate: none; }
-.layers li { padding: 12px 6px 0; border-top: 2px solid var(--line2); font-size: 15px; font-weight: 500; color: var(--muted); transition: color .3s, border-color .3s; }
-.layers small { display: block; font: 400 11px/1.4 var(--mono); color: var(--dim); }
-.layers li.on { color: var(--ink); border-color: var(--acc); }
 @media (max-width: 760px) {
   .spec { top: 76px; font-size: 11px; }
-  .layers { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; }
-  .layers li { font-size: 14px; }
   .intro-copy .actions .btn { flex: 1 1 auto; }
 }
 /* No 3D on this device: the name and copy still make a calm first screen */
 .no-core .intro { height: auto; }
 .no-core .intro-stick { position: relative; }
-.no-core .layers { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .intro { height: auto; }
   .intro-stick { position: relative; }
-  .layers { display: none; }
 }
 
 /* ---------- Sideways drift: vertical scrolling also slides things left and right ---------- */

@@ -1,6 +1,6 @@
 /* Portfolio v6 "agent universe": one 3D scene behind the whole page. The camera flies forward through a
    field of data nodes as you scroll, and the agent core (a network sphere) travels with you, swinging left,
-   right, in and out at each section; in the intro it unfolds into the eight layers of an agent.
+   right, in and out at each section; in the intro its points turn into the name and back into the globe.
    Also: the journey rail (each section is a step of the agent's run), typed step lines, sideways scroll drift,
    the smooth Experience wave (when the sideways ride is not in use) and the accent themes.
    The particle stars and the cursor trail (motion.js) are left untouched. */
@@ -44,7 +44,6 @@
   /* ---------- 1. The 3D universe ---------- */
   const intro = $('#intro');
   const cv = $('#core');
-  const lis = $$('#layers li');
   const THREE = window.THREE;
   let ok = false;
   try { ok = !!(THREE && cv && (cv.getContext('webgl2') || cv.getContext('webgl'))); } catch (e) { ok = false; }
@@ -58,14 +57,12 @@
     const cam = new THREE.PerspectiveCamera(phone ? 55 : 45, 1, 0.1, 120);
     const DEPTH = phone ? 46 : 64; // how far the camera flies over the whole page
 
-    // The core: points on a sphere, each with a place in one of eight clusters for the unfolded state
+    // The core: points on a sphere
     const N = phone ? 260 : 460;
-    const sphere = [], lined = [];
+    const sphere = [];
     for (let i = 0; i < N; i++) {
       const y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), t = i * 2.39996;
       sphere.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(1.75));
-      const k = i % 8, a = Math.random() * Math.PI * 2, rr = Math.random() * 0.34;
-      lined.push(new THREE.Vector3((k - 3.5) * 0.92 + Math.cos(a) * rr * 0.6, Math.sin(a) * rr + Math.sin(k * 1.3) * 0.22, Math.sin(a * 1.7) * rr));
     }
     const pos = new Float32Array(N * 3);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -203,8 +200,8 @@
       contact: [2.4, 0.1, -1.6, 1.05, 0.8],
     };
     const PHONE = (p) => [p[0] * 0.28, p[1] * 0.5 + (p === POSE.intro ? 0.35 : 2.1), p[2] - 1.5, p[3], Math.min(p[4], p === POSE.intro ? 1 : 0.38)];
-    // Scroll phases inside the intro (fractions of the intro's scroll): name forms, holds, turns back, then the core unfolds
-    const PH = { in: 0.05, full: 0.21, hold: 0.43, back: 0.58, unfold: 0.63, open: 0.85 };
+    // Scroll phases inside the intro (fractions of the intro's scroll): the name forms, holds while you read it, turns back into the globe
+    const PH = { in: 0.06, full: 0.26, hold: 0.58, back: 0.8 };
     let marks = [];
     const measureMarks = () => {
       const vh = window.innerHeight;
@@ -234,7 +231,7 @@
     window.addEventListener('pointermove', (e) => { tx = e.clientX / window.innerWidth - 0.5; ty = e.clientY / window.innerHeight - 0.5; }, { passive: true });
 
     const v = new THREE.Vector3();
-    let last = performance.now(), spin = 0, camZ = 7, cur = POSE.intro.slice(), vel = 0, eCur = 0, mCur = 0;
+    let last = performance.now(), spin = 0, camZ = 7, cur = POSE.intro.slice(), vel = 0, mCur = 0;
     const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     const frame = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -243,13 +240,10 @@
       vel += (scrollV - vel) * 0.08; scrollV *= 0.9;
       // Unfold inside the intro only
       // (it folds back into a sphere once you scroll on past the intro)
-      const raw = still ? 0 : clamp((introP - PH.unfold) / (PH.open - PH.unfold), 0, 1) * (introP < 1 ? 1 : 0);
-      eCur += (ease(raw) - eCur) * (introP < 1 ? 0.35 : 0.06);
-      const e = eCur;
       // The name: 0 = globe, 1 = name; it holds while you read it, then turns back into the globe
       const mRaw = still || introP >= 1 ? 0 : introP < PH.full ? clamp((introP - PH.in) / (PH.full - PH.in), 0, 1) : introP < PH.hold ? 1 : clamp(1 - (introP - PH.hold) / (PH.back - PH.hold), 0, 1);
       mCur += (ease(mRaw) - mCur) * 0.14;
-      const m = mCur < 0.001 ? 0 : mCur, f = Math.max(e, m);
+      const m = mCur < 0.001 ? 0 : mCur, f = m;
       const holdT = clamp((introP - PH.full) / (PH.hold - PH.full), 0, 1);
       if (intro) intro.classList.toggle('named', m > 0.6);
       // Camera: forward through the field with the page, swaying left and right, leaning with the pointer
@@ -264,28 +258,26 @@
       for (let k = 0; k < 5; k++) cur[k] += (want[k] - cur[k]) * (still ? 1 : 0.07);
       // While named: centred in front of the camera, drifting up a little as you scroll (vertical parallax)
       const nameY = (twoLines ? 0.3 : 0.12) + (holdT - 0.5) * 0.36;
-      core.position.set(lerp(cam.position.x * 0.6 + cur[0], cam.position.x, m), lerp(cur[1] + (small() ? 0.85 : 0.43) * e, cam.position.y + nameY, m), lerp(camZ - 7 + cur[2], camZ - NAME_D, m));
+      core.position.set(lerp(cam.position.x * 0.6 + cur[0], cam.position.x, m), lerp(cur[1], cam.position.y + nameY, m), lerp(camZ - 7 + cur[2], camZ - NAME_D, m));
       core.scale.setScalar(lerp(cur[3], 1, m));
       if (!still) spin += dt * (0.18 + Math.min(1.5, Math.abs(vel) * 0.004)) * (1 - f);
       const TAU = Math.PI * 2, home = Math.round(spin / TAU) * TAU;
       // The name tilts with the pointer on desktop and leans back as you scroll on phones, so its depth shows
       coreSpin.rotation.y = spin + (home - spin) * f + (mx * 0.35 + (holdT - 0.5) * 0.12) * m;
       coreSpin.rotation.x = (my * 0.5 + Math.sin(s * Math.PI * 2) * 0.35) * (1 - f) + (my * 0.2 + (holdT - 0.5) * 0.3) * m;
-      const squeeze = small() ? 1 - 0.52 * e : 1;
       const breathe = still ? 0 : Math.sin(now * 0.0009) * 0.04;
       const fly = Math.sin(Math.PI * m) * 0.9; // particles burst outwards mid-morph, then settle
       for (let i = 0; i < T; i++) {
         v.copy(shell[i]).multiplyScalar(1 + breathe);
-        if (i < N) v.lerp(lined[i], e);
         if (m) v.lerp(named[i], m).addScaledVector(burst[i], fly);
         if (!still) v.y += Math.sin(now * 0.0012 + i) * 0.015 * (1 - 0.6 * m);
         const o3 = i < N ? i * 3 : (i - N) * 3, arr = i < N ? pos : dpos;
-        arr[o3] = v.x * squeeze; arr[o3 + 1] = v.y; arr[o3 + 2] = v.z;
+        arr[o3] = v.x; arr[o3 + 1] = v.y; arr[o3 + 2] = v.z;
       }
       dg.attributes.position.needsUpdate = true;
       for (let k = 0; k < pairs.length; k++) { const p = pairs[k] * 3; lpos[k * 3] = pos[p]; lpos[k * 3 + 1] = pos[p + 1]; lpos[k * 3 + 2] = pos[p + 2]; }
       g.attributes.position.needsUpdate = true; lg.attributes.position.needsUpdate = true;
-      // Rings tilt and spin; they fold away while the core is unfolded
+      // Rings tilt and spin; they fold away while the name is up
       rings.forEach((r, i) => {
         r.rg.rotation.y += still ? 0 : dt * (0.12 + i * 0.05) * (i % 2 ? -1 : 1);
         r.rg.scale.setScalar(Math.max(0.001, 1 - f));
@@ -293,17 +285,12 @@
         r.rp[0] = Math.cos(a) * r.R; r.rp[1] = Math.sin(a) * r.R * 0.92; r.rp[2] = 0; r.rgeo.attributes.position.needsUpdate = true;
       });
       const o = cur[4];
-      pmat.opacity = 0.95 * o; lmat.opacity = (isLight() ? 0.5 : 0.22) * o * (1 - 0.4 * e) * (1 - m);
-      dmat.opacity = (isLight() ? 0.3 : 0.22) * o * (1 - e) + (0.95 - (isLight() ? 0.3 : 0.22)) * o * m;
+      pmat.opacity = 0.95 * o; lmat.opacity = (isLight() ? 0.5 : 0.22) * o * (1 - m);
+      dmat.opacity = (isLight() ? 0.3 : 0.22) * o + (0.95 - (isLight() ? 0.3 : 0.22)) * o * m;
       pmat.size = dmat.size = (phone ? 0.06 : 0.048) * (1 + 0.12 * m);
       ringMat.opacity = (isLight() ? 0.34 : 0.16) * o; runnerMat.opacity = 0.9 * o;
       field.rotation.z = s * 0.6; agents.rotation.z = field.rotation.z;
       amat.opacity = isLight() ? 0.8 : 0.75; tmat.opacity = isLight() ? 0.18 : 0.1;
-      if (intro) {
-        intro.classList.toggle('unfold', e > 0.92);
-        const lit = Math.floor(clamp((introP - PH.open) / 0.12, 0, 1) * 8.999);
-        lis.forEach((li, i) => li.classList.toggle('on', e > 0.92 && i <= lit));
-      }
       renderer.render(scene, cam);
       if (!still || needsDraw) { needsDraw = false; requestAnimationFrame(frame); }
     };
