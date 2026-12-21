@@ -3,6 +3,11 @@
 
 /* ---------- Intro: giant name, 3D core, eight layers ---------- */
 .intro { position: relative; height: 210vh; }
+/* With the 3D name morph on: a longer intro (globe, name, globe, layers); the flat name behind the globe is hidden */
+.core-name .intro { height: 400vh; }
+.core-name .giant { display: none; }
+.intro.named .spec { opacity: .35; }
+.spec { transition: opacity .4s; }
 .intro-stick {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   display: grid; place-items: center; isolation: isolate;
@@ -12,8 +17,8 @@
 #core.on { opacity: 1; }
 .giant {
   position: absolute; z-index: 0; margin: 0; pointer-events: none; user-select: none;
-  font: 400 clamp(86px, 22vw, 360px)/.84 'Anton', Impact, 'Arial Narrow', sans-serif; letter-spacing: -.005em;
-  text-transform: uppercase; text-align: center; white-space: nowrap;
+  font: 400 clamp(64px, 20vw, 360px)/.84 'Anton', Impact, 'Arial Narrow', sans-serif; letter-spacing: -.005em;
+  text-transform: uppercase; text-align: center; white-space: nowrap; max-width: calc(100vw - 2 * var(--edge));
   color: color-mix(in srgb, var(--ink) 7%, transparent);
   -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 14%, transparent);
   will-change: transform;

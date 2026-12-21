@@ -80,6 +80,63 @@
     coreSpin.add(new THREE.Points(g, pmat), new THREE.LineSegments(lg, lmat));
     core.add(coreSpin);
 
+    // The name: on scroll the globe's points (plus extra faint dust) fly into "TAHA SIDDIQUI", hold, then fly back.
+    // Targets are sampled from the name drawn on a hidden canvas and sized to fit the screen, so it never runs off a phone.
+    const E = phone ? 840 : 1540;
+    const T = N + E;
+    const shell = sphere.slice();
+    for (let i = 0; i < E; i++) {
+      const y = 1 - (2 * (i + 0.5)) / E, r = Math.sqrt(1 - y * y), t = i * 2.39996 + 0.9;
+      shell.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(1.75 * (0.9 + Math.random() * 0.12)));
+    }
+    const burst = shell.map(() => new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(1.6));
+    const named = shell.map(() => new THREE.Vector3());
+    const dpos = new Float32Array(E * 3);
+    const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+    const dmat = new THREE.PointsMaterial({ size: phone ? 0.06 : 0.048, transparent: true, depthWrite: false });
+    coreSpin.add(new THREE.Points(dg, dmat));
+    const NAME_D = 7; // the name is drawn this far in front of the camera
+    let twoLines = false;
+    const buildName = () => {
+      const w = window.innerWidth, h = window.innerHeight, aspect = w / Math.max(1, h);
+      const visH = 2 * NAME_D * Math.tan((cam.fov * Math.PI) / 360), visW = visH * aspect;
+      twoLines = aspect < 1.1;
+      const lines = twoLines ? ['TAHA', 'SIDDIQUI'] : ['TAHA SIDDIQUI'];
+      // A wide bold face (the site's own) with a little letter spacing reads best when drawn in points
+      const fs = 160, gap = fs * 0.06, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+      const font = "700 " + fs + "px 'Inter Tight', Inter, 'Helvetica Neue', Arial, sans-serif";
+      x.font = font;
+      const lw = (l) => [...l].reduce((a, ch) => a + x.measureText(ch).width, 0) + gap * (l.length - 1);
+      c.width = Math.ceil(Math.max(...lines.map(lw))) + 40; c.height = Math.ceil(fs * 1.1 * lines.length) + 40;
+      x.font = font; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+      lines.forEach((l, i) => { let at = c.width / 2 - lw(l) / 2; for (const ch of l) { x.fillText(ch, at, 20 + fs * 1.1 * (i + 0.5)); at += x.measureText(ch).width + gap; } });
+      const d = x.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height;
+      const on = (xx, yy) => xx >= 0 && yy >= 0 && xx < W && yy < H && d[(yy * W + xx) * 4 + 3] > 140;
+      const edge = [], fill = [];
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let yy = 0; yy < H; yy += 2) for (let xx = 0; xx < W; xx += 2) {
+        if (!on(xx, yy)) continue;
+        (on(xx + 4, yy) && on(xx - 4, yy) && on(xx, yy + 4) && on(xx, yy - 4) ? fill : edge).push(xx, yy);
+        if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+      }
+      if (!edge.length) return;
+      const shuffle = (a) => { for (let i = a.length / 2 - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i * 2], a[j * 2]] = [a[j * 2], a[i * 2]]; [a[i * 2 + 1], a[j * 2 + 1]] = [a[j * 2 + 1], a[i * 2 + 1]]; } return a; };
+      shuffle(edge); shuffle(fill);
+      const bw = x1 - x0 + 2, bh = y1 - y0 + 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      const k = Math.min((visW * (twoLines ? 0.86 : 0.8)) / bw, (visH * (twoLines ? 0.3 : 0.26)) / bh);
+      // Outlines first (crisp letter shapes), then the inside of each letter
+      const ne = Math.min(edge.length / 2, Math.round(T * 0.55)), pts = [];
+      for (let i = 0; i < T; i++) {
+        const src = i < ne || !fill.length ? edge : fill, n = i < ne || !fill.length ? i : i - ne;
+        const j = (n % (src.length / 2)) * 2;
+        pts.push(new THREE.Vector3((src[j] + Math.random() * 2 - cx) * k, -(src[j + 1] + Math.random() * 2 - cy) * k, (Math.random() - 0.5) * 0.2));
+      }
+      // Pair points left-to-right so each one travels a short way and the morph reads as a sweep
+      pts.sort((a, b) => a.x - b.x);
+      const order = shell.map((_, i) => i).sort((a, b) => shell[a].x - shell[b].x);
+      order.forEach((idx, n) => named[idx].copy(pts[n]));
+    };
+
     // Orbits: three tilted rings of light around the core, each carrying a small "agent" that runs along it
     const rings = [];
     const ringMat = new THREE.LineBasicMaterial({ transparent: true, depthWrite: false });
@@ -122,7 +179,7 @@
     const paint = () => {
       const c = cssColor('--acc'), ink = cssColor('--ink'), light = isLight();
       const blend = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-      [pmat, lmat, ringMat, runnerMat, amat, tmat].forEach((m) => { m.color.setHex(c); m.blending = blend; m.needsUpdate = true; });
+      [pmat, dmat, lmat, ringMat, runnerMat, amat, tmat].forEach((m) => { m.color.setHex(c); m.blending = blend; m.needsUpdate = true; });
       // Light theme: the same universe as dark, in the deeper light-theme accent (normal blending so it shows on white)
       fmat.color.setHex(light ? 0x3a4048 : ink); fmat.blending = blend; fmat.needsUpdate = true;
       fmat.opacity = light ? 0.42 : 0.5;
@@ -146,10 +203,13 @@
       contact: [2.4, 0.1, -1.6, 1.05, 0.8],
     };
     const PHONE = (p) => [p[0] * 0.28, p[1] * 0.5 + (p === POSE.intro ? 0.35 : 2.1), p[2] - 1.5, p[3], Math.min(p[4], p === POSE.intro ? 1 : 0.38)];
+    // Scroll phases inside the intro (fractions of the intro's scroll): name forms, holds, turns back, then the core unfolds
+    const PH = { in: 0.05, full: 0.21, hold: 0.43, back: 0.58, unfold: 0.63, open: 0.85 };
     let marks = [];
     const measureMarks = () => {
       const vh = window.innerHeight;
       marks = STEPS.filter((s) => POSE[s.id]).map((s) => ({ y: s.id === 'intro' ? 0 : docTop(s.el) + s.el.offsetHeight / 2 - vh / 2, p: small() ? PHONE(POSE[s.id]) : POSE[s.id] }));
+      if (intro && marks.length && !still) marks.splice(1, 0, { y: Math.max(1, (intro.offsetHeight - vh) * PH.back), p: marks[0].p });
     };
     poseAt = (y) => {
       if (!marks.length) return POSE.intro;
@@ -162,18 +222,20 @@
 
     const size = () => {
       const w = window.innerWidth, h = window.innerHeight;
-      renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); measureMarks();
+      renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); measureMarks(); buildName();
     };
     size();
     let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 150); });
     window.addEventListener('load', measureMarks);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureMarks);
+    if (document.fonts && document.fonts.load) document.fonts.load("700 160px 'Inter Tight'").then(buildName, () => {});
 
     let mx = 0, my = 0, tx = 0, ty = 0;
     window.addEventListener('pointermove', (e) => { tx = e.clientX / window.innerWidth - 0.5; ty = e.clientY / window.innerHeight - 0.5; }, { passive: true });
 
     const v = new THREE.Vector3();
-    let last = performance.now(), spin = 0, camZ = 7, cur = POSE.intro.slice(), vel = 0, eCur = 0;
+    let last = performance.now(), spin = 0, camZ = 7, cur = POSE.intro.slice(), vel = 0, eCur = 0, mCur = 0;
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     const frame = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const y = window.scrollY, docH = Math.max(1, root.scrollHeight - window.innerHeight);
@@ -181,48 +243,65 @@
       vel += (scrollV - vel) * 0.08; scrollV *= 0.9;
       // Unfold inside the intro only
       // (it folds back into a sphere once you scroll on past the intro)
-      const raw = still ? 0 : clamp((introP - 0.18) / 0.57, 0, 1) * (introP < 1 ? 1 : 0);
-      eCur += ((raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2) - eCur) * (introP < 1 ? 0.35 : 0.06);
+      const raw = still ? 0 : clamp((introP - PH.unfold) / (PH.open - PH.unfold), 0, 1) * (introP < 1 ? 1 : 0);
+      eCur += (ease(raw) - eCur) * (introP < 1 ? 0.35 : 0.06);
       const e = eCur;
+      // The name: 0 = globe, 1 = name; it holds while you read it, then turns back into the globe
+      const mRaw = still || introP >= 1 ? 0 : introP < PH.full ? clamp((introP - PH.in) / (PH.full - PH.in), 0, 1) : introP < PH.hold ? 1 : clamp(1 - (introP - PH.hold) / (PH.back - PH.hold), 0, 1);
+      mCur += (ease(mRaw) - mCur) * 0.14;
+      const m = mCur < 0.001 ? 0 : mCur, f = Math.max(e, m);
+      const holdT = clamp((introP - PH.full) / (PH.hold - PH.full), 0, 1);
+      if (intro) intro.classList.toggle('named', m > 0.6);
       // Camera: forward through the field with the page, swaying left and right, leaning with the pointer
       const wantZ = 7 - s * DEPTH;
       camZ += (wantZ - camZ) * (still ? 1 : 0.08);
       mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
-      cam.position.set(Math.sin(s * Math.PI * 3) * (small() ? 0.6 : 1.4) + mx * 0.8, Math.cos(s * Math.PI * 2) * 0.5 - my * 0.5, camZ);
-      cam.rotation.set(-my * 0.06, -mx * 0.08 + Math.sin(s * Math.PI * 3) * 0.05, Math.sin(s * Math.PI * 4) * 0.03);
+      const sway = 1 - 0.85 * m; // the camera steadies while the name is up, so it reads straight on
+      cam.position.set(Math.sin(s * Math.PI * 3) * (small() ? 0.6 : 1.4) * sway + mx * 0.8 * sway, Math.cos(s * Math.PI * 2) * 0.5 - my * 0.5 * sway, camZ);
+      cam.rotation.set(-my * 0.06 * sway, (-mx * 0.08 + Math.sin(s * Math.PI * 3) * 0.05) * sway, Math.sin(s * Math.PI * 4) * 0.03 * sway);
       // Core follows its pose for this point of the page, a little behind the scroll so it glides
       const want = poseAt(y);
       for (let k = 0; k < 5; k++) cur[k] += (want[k] - cur[k]) * (still ? 1 : 0.07);
-      core.position.set(cam.position.x * 0.6 + cur[0], cur[1] + (small() ? 0.85 : 0.43) * e, camZ - 7 + cur[2]);
-      core.scale.setScalar(cur[3]);
-      if (!still) spin += dt * (0.18 + Math.min(1.5, Math.abs(vel) * 0.004)) * (1 - e);
-      const T = Math.PI * 2, home = Math.round(spin / T) * T;
-      coreSpin.rotation.y = spin + (home - spin) * e;
-      coreSpin.rotation.x = (my * 0.5 + Math.sin(s * Math.PI * 2) * 0.35) * (1 - e);
+      // While named: centred in front of the camera, drifting up a little as you scroll (vertical parallax)
+      const nameY = (twoLines ? 0.3 : 0.12) + (holdT - 0.5) * 0.36;
+      core.position.set(lerp(cam.position.x * 0.6 + cur[0], cam.position.x, m), lerp(cur[1] + (small() ? 0.85 : 0.43) * e, cam.position.y + nameY, m), lerp(camZ - 7 + cur[2], camZ - NAME_D, m));
+      core.scale.setScalar(lerp(cur[3], 1, m));
+      if (!still) spin += dt * (0.18 + Math.min(1.5, Math.abs(vel) * 0.004)) * (1 - f);
+      const TAU = Math.PI * 2, home = Math.round(spin / TAU) * TAU;
+      // The name tilts with the pointer on desktop and leans back as you scroll on phones, so its depth shows
+      coreSpin.rotation.y = spin + (home - spin) * f + (mx * 0.35 + (holdT - 0.5) * 0.12) * m;
+      coreSpin.rotation.x = (my * 0.5 + Math.sin(s * Math.PI * 2) * 0.35) * (1 - f) + (my * 0.2 + (holdT - 0.5) * 0.3) * m;
       const squeeze = small() ? 1 - 0.52 * e : 1;
       const breathe = still ? 0 : Math.sin(now * 0.0009) * 0.04;
-      for (let i = 0; i < N; i++) {
-        v.copy(sphere[i]).multiplyScalar(1 + breathe).lerp(lined[i], e);
-        if (!still) v.y += Math.sin(now * 0.0012 + i) * 0.015;
-        pos[i * 3] = v.x * squeeze; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+      const fly = Math.sin(Math.PI * m) * 0.9; // particles burst outwards mid-morph, then settle
+      for (let i = 0; i < T; i++) {
+        v.copy(shell[i]).multiplyScalar(1 + breathe);
+        if (i < N) v.lerp(lined[i], e);
+        if (m) v.lerp(named[i], m).addScaledVector(burst[i], fly);
+        if (!still) v.y += Math.sin(now * 0.0012 + i) * 0.015 * (1 - 0.6 * m);
+        const o3 = i < N ? i * 3 : (i - N) * 3, arr = i < N ? pos : dpos;
+        arr[o3] = v.x * squeeze; arr[o3 + 1] = v.y; arr[o3 + 2] = v.z;
       }
+      dg.attributes.position.needsUpdate = true;
       for (let k = 0; k < pairs.length; k++) { const p = pairs[k] * 3; lpos[k * 3] = pos[p]; lpos[k * 3 + 1] = pos[p + 1]; lpos[k * 3 + 2] = pos[p + 2]; }
       g.attributes.position.needsUpdate = true; lg.attributes.position.needsUpdate = true;
       // Rings tilt and spin; they fold away while the core is unfolded
       rings.forEach((r, i) => {
         r.rg.rotation.y += still ? 0 : dt * (0.12 + i * 0.05) * (i % 2 ? -1 : 1);
-        r.rg.scale.setScalar(1 - e);
+        r.rg.scale.setScalar(Math.max(0.001, 1 - f));
         const a = now * 0.001 * r.speed + r.phase;
         r.rp[0] = Math.cos(a) * r.R; r.rp[1] = Math.sin(a) * r.R * 0.92; r.rp[2] = 0; r.rgeo.attributes.position.needsUpdate = true;
       });
       const o = cur[4];
-      pmat.opacity = 0.95 * o; lmat.opacity = (isLight() ? 0.5 : 0.22) * o * (1 - 0.4 * e);
+      pmat.opacity = 0.95 * o; lmat.opacity = (isLight() ? 0.5 : 0.22) * o * (1 - 0.4 * e) * (1 - m);
+      dmat.opacity = (isLight() ? 0.3 : 0.22) * o * (1 - e) + (0.95 - (isLight() ? 0.3 : 0.22)) * o * m;
+      pmat.size = dmat.size = (phone ? 0.06 : 0.048) * (1 + 0.12 * m);
       ringMat.opacity = (isLight() ? 0.34 : 0.16) * o; runnerMat.opacity = 0.9 * o;
       field.rotation.z = s * 0.6; agents.rotation.z = field.rotation.z;
       amat.opacity = isLight() ? 0.8 : 0.75; tmat.opacity = isLight() ? 0.18 : 0.1;
       if (intro) {
         intro.classList.toggle('unfold', e > 0.92);
-        const lit = Math.floor(clamp((introP - 0.75) / 0.2, 0, 1) * 8.999);
+        const lit = Math.floor(clamp((introP - PH.open) / 0.12, 0, 1) * 8.999);
         lis.forEach((li, i) => li.classList.toggle('on', e > 0.92 && i <= lit));
       }
       renderer.render(scene, cam);
@@ -230,6 +309,7 @@
     };
     let needsDraw = true;
     cv.classList.add('on');
+    if (!still) root.classList.add('core-name');
     requestAnimationFrame(frame);
     if (still) window.addEventListener('scroll', () => { needsDraw = true; requestAnimationFrame(frame); }, { passive: true });
   } else {
